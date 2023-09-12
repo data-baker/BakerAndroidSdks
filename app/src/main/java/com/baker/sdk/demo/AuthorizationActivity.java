@@ -23,6 +23,7 @@ import com.baker.sdk.http.CallbackListener;
 
 /**
  * @author hsj55
+ *
  */
 
 public class AuthorizationActivity extends BakerBaseActivity {
