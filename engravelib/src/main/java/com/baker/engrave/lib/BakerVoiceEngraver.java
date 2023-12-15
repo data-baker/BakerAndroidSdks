@@ -379,8 +379,9 @@ public class BakerVoiceEngraver implements BaseNetCallback {
         if (BaseUtil.hasPermission(mContext, Manifest.permission.RECORD_AUDIO, Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
             if (getNetCallBack().getConfigData() != null && getNetCallBack().getConfigData().environmentalNoiseDetectionThreshold != 0) {
                 DetectUtil.startRecording(getNetCallBack().getConfigData().environmentalNoiseDetectionThreshold);
+                return 1;
             }
-            return 1;
+            return 0;
         } else {
             return 0;
         }

@@ -92,6 +92,7 @@ public class AsrMicActivity extends BakerBaseActivity {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 sample = Integer.valueOf(samples[position]);
+                sample =16000;
                 if (sample == 8000) {
                     domain = "kefu";
                     editDomain.setText("kefu");

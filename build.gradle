@@ -1,5 +1,6 @@
 buildscript {
     apply from: 'versions.gradle'
+    apply from: 'pgyer-upload.gradle'
 
     ext.kotlin_version = '1.6.10'
     repositories {

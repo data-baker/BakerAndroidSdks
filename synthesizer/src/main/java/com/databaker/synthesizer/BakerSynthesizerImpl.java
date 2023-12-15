@@ -122,6 +122,7 @@ class BakerSynthesizerImpl implements SynthesizerInterface {
 
         @Override
         public void onMessage(@NotNull WebSocket webSocket, @NotNull String text) {
+            Log.e("TAG--->TTS","text:"+text);
             WriteLog.writeLogs("返回合成结果：" + text);
             if (webSocketClient != null && webSocket.equals(webSocketClient.getWebSocket())) {
                 if (!TextUtils.isEmpty(text)) {
@@ -161,6 +162,7 @@ class BakerSynthesizerImpl implements SynthesizerInterface {
                             webSocket.close(1001, null);
                         }
                     } catch (Exception e) {
+                        Log.e("TAG--->TTS","message:"+e.getMessage());
 //                        CrashNetUtils.net(Log.getStackTraceString(e));
                         onFault(SynthesizerErrorUtils.formatErrorBean(BakerSynthesizerErrorConstants.ERROR_CODE_RESPONSE_NOT_AVAILABLE_ANALYSIS_FAULT, e.getMessage()));
 //                        HLogger.d("webSocket.id==" + webSocket.toString());
@@ -422,8 +424,8 @@ class BakerSynthesizerImpl implements SynthesizerInterface {
                 }
                 List<String> resList = Util.splitText(text);
                 for (String str : resList) {
-                    String s = URLEncoder.encode(str, BakerBaseConstants.UTF_8);
-                    textQueue.offer(Base64.encodeToString(s.getBytes(), Base64.NO_WRAP));
+                   // String s = URLEncoder.encode(str, BakerBaseConstants.UTF_8);
+                    textQueue.offer(Base64.encodeToString(str.getBytes(), Base64.NO_WRAP));
                 }
             }
         } catch (Exception e) {

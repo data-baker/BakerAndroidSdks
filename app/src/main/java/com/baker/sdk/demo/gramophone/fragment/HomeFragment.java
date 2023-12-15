@@ -36,7 +36,7 @@ public class HomeFragment extends BaseFragment {
                 startActivity(new Intent(getActivity(), DbDetectionActivity.class));
             }*/
 
-            BakerVoiceEngraver.getInstance().setRecordSessionId(PreferenceUtil.getString(PreferenceUtil.getEngraverKey(), ""));
+         //   BakerVoiceEngraver.getInstance().setRecordSessionId(PreferenceUtil.getString(PreferenceUtil.getEngraverKey(), ""));
             BakerVoiceEngraver.getInstance().requestConfig();
             startActivity(new Intent(getActivity(), DbDetectionActivity.class));
 

@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonIOException;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
+import com.google.gson.annotations.SerializedName;
 import com.google.gson.stream.JsonReader;
 
 import java.io.Reader;
@@ -18,6 +19,7 @@ import java.util.List;
  * 2020/9/18
  */
 public class GsonConverter {
+
     public static <T> T fromJson(String json, Class<T> type) throws JsonIOException, JsonSyntaxException {
         return GsonHolder.GSON.fromJson(json, type);
     }

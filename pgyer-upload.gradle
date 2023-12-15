@@ -10,11 +10,11 @@ ext {
 
     // Apk输出路劲
     apk_path = "${project.rootDir}/app/build/outputs/apk/"
-    debug_apk_path = "${project.rootDir}/app/build/outputs/apk/debug/玩Android/"
-    release_apk_path = "${project.rootDir}/app/build/outputs/apk/release/玩Android/"
+    debug_apk_path = "${project.rootDir}/app/build/outputs/apk/debug/"
+    release_apk_path = "${project.rootDir}/app/build/outputs/apk/release/"
 
     //更新文案
-    version_description = "测试声音复刻"
+    version_description = "测试更新文案是否设置成功.嗯？就这样，对，是的"
 }
 
 static def isOpenWeChatMsg() {

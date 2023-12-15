@@ -32,8 +32,8 @@ public class AuthorizationActivity extends BakerBaseActivity {
     private EditText etClientId, etClientSecret;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onCreate(Bundle savedstanceState) {
+        super.onCreate(savedstanceState);
         setContentView(R.layout.activity_authorization);
         init();
     }
@@ -54,7 +54,8 @@ public class AuthorizationActivity extends BakerBaseActivity {
                     if (!TextUtils.isEmpty(sharedPreferencesGet(Constants.TTS_ONLINE_CLIENT_SECRET))) {
                         etClientSecret.setText(sharedPreferencesGet(Constants.TTS_ONLINE_CLIENT_SECRET));
                     }
-
+                    etClientId.setText("82bf72b1d19e4397bfd3cf37d542e910");
+                    etClientSecret.setText("2ab86ad68beb4285a99f0f7783692f79");
                     break;
                 case "asr_online":
                     setTitle("语音识别授权");
@@ -64,7 +65,8 @@ public class AuthorizationActivity extends BakerBaseActivity {
                     if (!TextUtils.isEmpty(sharedPreferencesGet(Constants.ASR_ONLINE_CLIENT_SECRET))) {
                         etClientSecret.setText(sharedPreferencesGet(Constants.ASR_ONLINE_CLIENT_SECRET));
                     }
-
+                    etClientId.setText("0db2b34e21b942e68f14420d21bcddfe");
+                    etClientSecret.setText("325eb5ca07bf4b1c87dfa6192b8ccaa5");
                     break;
                 case "long_time_asr_online":
                     //体验长语音asr,授权tts获取token
@@ -98,7 +100,8 @@ public class AuthorizationActivity extends BakerBaseActivity {
                         etClientSecret.setText(sharedPreferencesGet(Constants.GRAMOPHONE_CLIENT_SECRET));
                     }
 
-
+                   // etClientId.setText("df6527d33b644733a2b4e58de710fd9d");
+                    //etClientSecret.setText("ca9c99132d3c4d2bb92501410ee21bd8");
                     break;
                 default:
                     break;

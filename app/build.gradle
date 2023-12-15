@@ -17,35 +17,40 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    def releaseFile = file("../keystore/project.keystore")
     signingConfigs {
-        def alias = "key0"
-        def password = "123456789"
-        def filePath = "debug.jks"  //签名文件路径 如：../faceprint.jks
-
-        debug {
-            keyAlias alias
-            keyPassword password
-            storeFile file(filePath)
-            storePassword(password)
-        }
         release {
-            keyAlias alias
-            keyPassword password
-            storeFile file(filePath)
-            storePassword(password)
+            storeFile releaseFile
+            keyAlias "ProjectKeystore"
+            storePassword "databaker2023"
+            keyPassword "databaker2023"
         }
-    }
 
+    }
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            zipAlignEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            if (releaseFile.exists()) {
+                println("WITH -> buildTypes -> release: using jks key")
+                signingConfig signingConfigs.release
+            } else {
+                println("WITH -> buildTypes -> release: using default key")
+            }
         }
+
         debug {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.debug
+            if (releaseFile.exists()) {
+                println("WITH -> buildTypes -> debug: using jks key")
+                signingConfig signingConfigs.release
+            } else {
+                println("WITH -> buildTypes -> debug: using default key")
+            }
+
         }
     }
     compileOptions {
@@ -70,8 +75,8 @@ dependencies {
 //    implementation 'com.github.data-baker.BakerAndroidSdks:bakerlongtimeasr:2.0.15'
 //    implementation 'com.github.data-baker.BakerAndroidSdks:synthesizer:2.0.15'
 //    implementation 'com.github.data-baker.BakerAndroidSdks:voiceconvert:2.0.13'
-    implementation 'com.github.data-baker.BakerAndroidSdks:engravelib:2.1.1'
-    implementation 'com.github.kailash09dabhi:OmRecorder:1.1.5'
+//    implementation 'com.github.data-baker.BakerAndroidSdks:engravelib:2.1.1'
+//    implementation 'com.github.kailash09dabhi:OmRecorder:1.1.5'
 
 
     implementation project(path: ':synthesizer')
@@ -80,7 +85,7 @@ dependencies {
     implementation project(path: ":bakerasr")
     implementation project(path: ":bakerlongtimeasr")
     implementation project(path: ':voiceconvert')
-  //  implementation project(path: ':engravelib')
+    implementation project(path: ':engravelib')
 
     implementation "com.google.code.gson:gson:2.8.6"
     implementation "com.squareup.okhttp3:okhttp:4.2.2"
