@@ -17,10 +17,10 @@ import com.baker.sdk.basecomponent.util.Util;
 import com.baker.sdk.demo.R;
 import com.baker.sdk.demo.base.BakerBaseActivity;
 import com.baker.sdk.demo.base.Constants;
+import com.baker.sdk.demo.base.PrivacyConsent;
 import com.baker.sdk.demo.util.player.BakerPlayer;
 import com.baker.sdk.demo.util.player.PlayerCallBack;
 import com.databaker.voiceconvert.VoiceConvertManager;
-import com.databaker.voiceconvert.VoiceConvertPrivacyConfig;
 import com.databaker.voiceconvert.callback.AuthCallback;
 import com.databaker.voiceconvert.callback.VoiceConvertCallBack;
 import com.jaredrummler.materialspinner.MaterialSpinner;
@@ -49,10 +49,16 @@ public class VoiceConvertFromMicActivity extends BakerBaseActivity {
         mSharedPreferences = getSharedPreferences(Constants.SP_TABLE_NAME, Context.MODE_PRIVATE);
         initView();
 
-        // 合规说明：正式应用必须先在用户点击"同意隐私政策"后再调用本方法。
-        // Demo 为便于演示，进入页面即视为用户已同意，实际项目请勿照搬。
-        VoiceConvertPrivacyConfig.setPrivacyPolicyAgreed(true);
+        //合规要求：先取得用户对隐私政策的同意，同意后才初始化 SDK 并允许采集音频。
+        //未同意时 PrivacyConsent 会弹窗询问；用户拒绝则直接关闭当前页面。
+        PrivacyConsent.require(this, this::initVoiceConvert);
+    }
 
+    /**
+     * 初始化声音转换 SDK 并完成鉴权。
+     * 仅在用户已同意隐私政策后调用（由 {@link PrivacyConsent} 保证）。
+     */
+    private void initVoiceConvert() {
         // 1. 初始化和授权
         convertManager = new VoiceConvertManager();
         convertManager.init(VoiceConvertFromMicActivity.this,

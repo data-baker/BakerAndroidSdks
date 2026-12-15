@@ -12,6 +12,7 @@ import android.widget.Toast;
 import com.baker.engrave.lib.BakerVoiceEngraver;
 import com.baker.engrave.lib.configuration.EngraverType;
 import com.baker.sdk.demo.base.Constants;
+import com.baker.sdk.demo.base.PrivacyConsent;
 import com.baker.sdk.demo.tts.TtsActivity;
 
 import java.util.List;
@@ -36,6 +37,9 @@ public class MainActivity extends AppCompatActivity implements EasyPermissions.P
 
         //合规要求：不得在应用启动时批量申请权限。
         //各功能入口（asr / voiceConvert / voiceEngrave 等）已在用户点击时按需申请。
+
+        //合规要求：首次使用前须向用户展示隐私政策并取得同意，同意后才放行 SDK。
+        PrivacyConsent.require(this, null);
     }
 
     public void asr(View view) {
