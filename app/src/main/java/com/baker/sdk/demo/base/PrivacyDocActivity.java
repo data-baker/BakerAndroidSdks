@@ -4,6 +4,8 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.ViewGroup;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -12,10 +14,10 @@ import android.widget.Toast;
 import com.databaker.voiceconvert.VoiceConvertPrivacyConfig;
 
 /**
- * SDK 隐私政策 / 合规使用说明阅读页。
+ * SDK 合规文档阅读页。
  *
- * <p>文档内容随 SDK 内置（voiceconvert AAR 的 raw 资源），
- * 在 APP 内直接展示，不依赖网络、不跳转浏览器。</p>
+ * <p>隐私政策加载标贝官网在线页面（地址由 SDK 提供）；
+ * 合规使用说明读取随 SDK 内置的文本，离线可用。</p>
  *
  * @author 标贝科技
  */
@@ -30,17 +32,41 @@ public class PrivacyDocActivity extends BakerBaseActivity {
         super.onCreate(savedInstanceState);
 
         int type = getIntent().getIntExtra(EXTRA_DOC_TYPE, TYPE_PRIVACY_POLICY);
-        String title;
-        String content;
         if (type == TYPE_COMPLIANCE) {
-            title = "合规使用说明";
-            content = VoiceConvertPrivacyConfig.getComplianceText(this);
+            showTextDoc();
         } else {
-            title = "隐私政策";
-            content = VoiceConvertPrivacyConfig.getPrivacyPolicyText(this);
+            showPrivacyPolicy();
         }
-        setTitle(title);
+    }
 
+    /**
+     * 隐私政策：加载官网在线页面，保证 APP 内展示的是最新发布版本。
+     */
+    private void showPrivacyPolicy() {
+        setTitle("隐私政策");
+
+        String url = VoiceConvertPrivacyConfig.getPrivacyPolicyUrl();
+        if (TextUtils.isEmpty(url)) {
+            Toast.makeText(this, "隐私政策地址不可用", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
+        WebView webView = new WebView(this);
+        webView.getSettings().setJavaScriptEnabled(false);
+        webView.setWebViewClient(new WebViewClient());
+        webView.loadUrl(url);
+
+        setContentView(webView);
+    }
+
+    /**
+     * 合规使用说明：读取随 SDK 内置的文本并滚动展示。
+     */
+    private void showTextDoc() {
+        setTitle("合规使用说明");
+
+        String content = VoiceConvertPrivacyConfig.getComplianceText(this);
         if (TextUtils.isEmpty(content)) {
             Toast.makeText(this, "文档内容读取失败", Toast.LENGTH_SHORT).show();
             finish();

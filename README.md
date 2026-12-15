@@ -11,7 +11,7 @@
 | 主要功能 | 实时声音转换（音色转换），将用户语音转换为指定目标音色 |
 | 处理的个人信息 | 语音音频信息、网络状态、设备型号与系统版本 |
 | 权限清单 | `INTERNET`、`RECORD_AUDIO` |
-| 个人信息处理规则 | [SDK 隐私政策](docs/voiceconvert/隐私政策.md) |
+| 个人信息处理规则 | [SDK 隐私政策](https://www.data-baker.com/privacy_policy/privacy-policy-v2.1.3.html) |
 | 合规使用说明 | [SDK 合规使用说明](docs/voiceconvert/合规使用说明.md) |
 | 接入文档 | [声音转换 SDK 接入文档](docs/voiceconvert/接入文档.md) / [声音复刻 SDK 接入文档](#声音复刻) |
 
