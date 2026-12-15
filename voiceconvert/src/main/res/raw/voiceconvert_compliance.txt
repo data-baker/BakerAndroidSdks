@@ -1,174 +1,253 @@
-标贝声音转换 Android SDK 合规使用说明
+标贝 Android SDK 合规使用说明
+========================================
 
-版本：2.1.3
-更新日期：2026年12月17日
-开发者：标贝科技有限公司
+· 项目：文档名称；内容：标贝 Android SDK 合规使用说明
+· 项目：文档版本；内容：V2.1.3
+· 项目：更新日期；内容：2026 年 12 月 17 日
+· 项目：开发者；内容：标贝科技有限公司
+· 项目：适用范围；内容：本仓库全部 Android SDK（语音合成、语音识别、长语音识别、声音转换、声音复刻、声纹识别）
+· 项目：配套文档；内容：《开放平台SDK隐私政策》https://www.data-baker.com/privacy_policy/privacy-policy-v2.1.3.html
+· 项目：适用法规；内容：《个人信息保护法》《网络安全法》《数据安全法》《App 违法违规收集使用个人信息行为认定方法》《移动互联网应用程序（App）SDK 个人信息处理规范》
 
-本说明是标贝声音转换 Android SDK 的独立合规使用说明，面向接入方（APP 开发者）。
-接入方在集成前必须完整阅读并按其要求实施，否则可能构成违法收集使用个人信息。
+本说明是标贝 Android SDK 的独立合规使用说明，面向接入方（APP 开发者）。
+接入方在集成任一 SDK 前必须完整阅读对应章节并按要求实施，否则可能构成违法收集使用个人信息。
 
-适用范围：通过 com.databaker.voiceconvert 包集成声音转换能力的 Android 应用，
-包含 VoiceConvertManager、VoiceConvertPrivacyConfig、VoiceConvertPermission 等全部公开 API。
+----------------------------------------
 
+一、SDK 清单与适用范围
 
-一、集成前必读：三项强制义务
+本仓库包含以下 SDK，均遵循本说明的通用要求，各自的功能与数据面见第三章：
 
-1. 告知义务
-   在自身隐私政策中列明本 SDK 名称、开发者、处理的信息类型与目的、隐私政策链接。
+· SDK 名称：语音合成 SDK；模块：synthesizer；主要功能：文本转语音（TTS），实时流式合成；主入口类：BakerSynthesizer；清单内权限：INTERNET
+· SDK 名称：语音识别 SDK；模块：bakerasr；主要功能：实时语音识别（一句话/流式）；主入口类：BakerRecognizer；清单内权限：未声明（见第三章说明）
+· SDK 名称：长语音识别 SDK；模块：bakerlongtimeasr；主要功能：长音频语音识别；主入口类：LongTimeAsr；清单内权限：INTERNET、RECORD_AUDIO、ACCESS_NETWORK_STATE
+· SDK 名称：声音转换 SDK；模块：voiceconvert；主要功能：实时音色转换（变声）；主入口类：VoiceConvertManager；清单内权限：INTERNET、RECORD_AUDIO
+· SDK 名称：声音复刻 SDK；模块：engravelib；主要功能：采集语音训练用户音色模型；主入口类：BakerVoiceEngraver；清单内权限：INTERNET、RECORD_AUDIO、WRITE_EXTERNAL_STORAGE
+· SDK 名称：声纹识别 SDK；模块：bakervpr；主要功能：声纹注册与比对；主入口类：BakerVpr；清单内权限：INTERNET、ACCESS_NETWORK_STATE
+· SDK 名称：公共组件；模块：bakerhttp、bakerbasecomponent；主要功能：网络与基础能力，随上述 SDK 一起使用；清单内权限：INTERNET、ACCESS_NETWORK_STATE
 
-2. 同意义务
-   用户点击"同意隐私政策"后，才可调用 setPrivacyPolicyAgreed(true)；
-   未同意时禁止调用 init 与任何采集接口。
+  接入方只需集成实际使用的 SDK 及其依赖，不必全部引入；权限也只需声明所集成 SDK 所需的最小集合。
 
-3. 权限时机义务
-   RECORD_AUDIO 只能在用户点击"开始转换"时申请，
-   禁止在应用启动、开屏、初始化阶段申请。
+----------------------------------------
 
-违反上述任一项，SDK 将拒绝服务或由接入方承担相应合规责任。
+二、集成前必读：四项强制义务
 
-本SDK隐私政策官方地址（请在您的隐私政策中直接引用该链接）：
-https://www.data-baker.com/privacy_policy/privacy-policy-v2.1.3.html
-接入方也可通过 VoiceConvertPrivacyConfig.getPrivacyPolicyUrl() 动态获取，避免链接写死后过期。
+· 序号：1；义务：告知义务；具体要求：在自身隐私政策中列明所集成的 SDK 名称、开发者、处理的信息类型与目的，并链接本 SDK 隐私政策
+· 序号：2；义务：同意义务；具体要求：在用户同意隐私政策之后，才可调用任一 SDK 的初始化与采集接口；未同意时禁止调用
+· 序号：3；义务：权限时机义务；具体要求：RECORD_AUDIO 等敏感权限只能在用户触发对应功能（点击"开始说话""开始录音""开始转换"）时申请，禁止在应用启动、开屏、初始化阶段申请
+· 序号：4；义务：最小必要义务；具体要求：仅声明实际集成 SDK 所需的权限，不得为单一功能声明全部 SDK 的权限
 
+  违反上述任一项，由接入方承担相应合规责任。
 
-二、权限申请说明
+关于隐私授权门禁的现状说明
 
-权限一：android.permission.INTERNET
-· 是否必需：必需
-· 使用目的：与标贝云端建立加密连接、完成鉴权与音频上行
-· 申请时机：安装时由系统授予，无需动态申请
-· 拒绝后果：无法使用声音转换
+本仓库中声音转换 SDK（voiceconvert）已内置强制隐私门禁，未调用
+VoiceConvertPrivacyConfig.setPrivacyPolicyAgreed(true) 时，init 与全部采集接口直接返回错误码
+19180004，不产生任何网络请求与麦克风占用。
 
-权限二：android.permission.RECORD_AUDIO
-· 是否必需：必需
-· 使用目的：采集用户语音，用于声音转换
-· 申请时机：仅在用户点击"开始转换"按钮时，
-  通过 VoiceConvertPermission.ensureRecordAudioPermission(activity) 申请
-· 拒绝后果：返回错误码 19180003，声音转换不可用，其他功能不受影响
+其余 SDK（合成、识别、长语音、复刻、声纹）目前未内置门禁，接入方必须自行保证
+"用户同意隐私政策后才调用初始化与采集接口"，并自行在拒绝同意时阻断调用路径。
 
+----------------------------------------
 
-三、明确不需要的权限
+三、权限申请说明
 
-本 SDK 不需要以下权限，请勿在集成时声明：
+3.1 权限总表
 
-· READ_PHONE_STATE（录音中断已改用音频焦点方案）
-· WRITE_EXTERNAL_STORAGE / READ_EXTERNAL_STORAGE（音频流式传输，不落盘）
-· ACCESS_FINE_LOCATION / ACCESS_COARSE_LOCATION
-· READ_CONTACTS / READ_SMS / CALL_PHONE
-· QUERY_ALL_PACKAGES
+· 权限：android.permission.INTERNET；涉及 SDK：全部；是否必需：必需；使用目的：与标贝云端建立加密连接、鉴权、数据传输；申请时机：安装时由系统授予，无需动态申请；拒绝后果：全部功能不可用
+· 权限：android.permission.ACCESS_NETWORK_STATE；涉及 SDK：长语音、声纹、公共组件；是否必需：必需；使用目的：判断网络可用性；申请时机：安装时授予；拒绝后果：无法判断网络状态，可能直接失败
+· 权限：android.permission.RECORD_AUDIO；涉及 SDK：识别、长语音、转换、复刻；是否必需：必需；使用目的：采集用户语音，用于识别、转换或声纹建模；申请时机：仅在用户点击对应功能按钮时动态申请；拒绝后果：对应功能不可用，返回各自错误码，其他功能不受影响
+· 权限：android.permission.WRITE_EXTERNAL_STORAGE；涉及 SDK：声音复刻；是否必需：必需；使用目的：录制过程中缓存音频文件；申请时机：与录音权限同时、在用户开始录音时申请；拒绝后果：无法录制，复刻功能不可用
 
-关于明文流量：SDK 使用 wss://openapi.data-baker.com 与 https:// 加密传输，
-无需开启 android:usesCleartextTraffic="true"。请勿为 SDK 相关域名放开明文流量。
+3.2 语音识别 SDK 的权限声明特别说明
 
+bakerasr（语音识别 SDK）的 AndroidManifest.xml 未声明任何权限，但其麦克风识别功能
+需要 RECORD_AUDIO。接入方必须在自身模块的 Manifest 中显式声明：
 
-四、个人信息处理流程
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
-用户点击"开始转换"
+若遗漏，运行时将因权限缺失导致识别失败且不易排查。
 
-1. 检查隐私授权（setPrivacyPolicyAgreed(true) 是否已设置）
-   未设置 -> 返回 19180004，终止
+3.3 明确不需要的权限
 
-2. 申请 RECORD_AUDIO 权限
-   拒绝 -> 返回 19180003，终止
+以下权限任何 SDK 都不需要，请勿在集成时声明：
 
-3. init() 鉴权，获取 token
+- READ_PHONE_STATE —— 录音中断已统一改为音频焦点方案，不读取通话状态
+- READ_CONTACTS / READ_SMS / CALL_PHONE / READ_CALL_LOG
+- ACCESS_FINE_LOCATION / ACCESS_COARSE_LOCATION
+- READ_PHONE_NUMBERS / getDeviceId / getImei / getMacAddress 相关能力
+- QUERY_ALL_PACKAGES（读取已安装应用列表）
 
-4. startFromMic() 建立 WSS 连接
+除声音复刻 SDK 因录制缓存需要 WRITE_EXTERNAL_STORAGE 外，其余 SDK 均不写外部存储。
 
-5. onRecordWillStart() 回调 -> 接入方展示"正在录音"提示
+3.4 关于明文流量
 
-6. AudioRecord 采集 16kHz PCM，流式上行
-   单次上限 60 秒，超时自动停止并返回 19180005
+全部 SDK 与服务端之间使用 wss:// 与 https:// 加密传输，无需开启
+android:usesCleartextTraffic="true"。请勿为 *.data-baker.com 相关域名放开明文流量。
 
-7. 页面销毁 -> stopAndReleaseRecord() 释放麦克风
+----------------------------------------
 
+四、个人信息处理总览
+
+4.1 各 SDK 处理的信息
+
+· SDK：语音合成；处理的信息：待合成文本；是否敏感：视文本内容而定；处理目的：文本转语音；是否本地落盘：否；传输地址：wss://openapi.data-baker.com
+· SDK：语音识别；处理的信息：语音音频；是否敏感：是（敏感）；处理目的：语音转文字；是否本地落盘：否；传输地址：wss://openapi.data-baker.com/asr/...
+· SDK：长语音识别；处理的信息：语音音频、音频文件；是否敏感：是（敏感）；处理目的：长音频转文字；是否本地落盘：由接入方决定；传输地址：wss://openapi.data-baker.com
+· SDK：声音转换；处理的信息：语音音频；是否敏感：是（敏感）；处理目的：音色转换；是否本地落盘：否；传输地址：wss://openapi.data-baker.com/ws/voice_conversion
+· SDK：声音复刻；处理的信息：语音音频、手机号（可选）；是否敏感：是（敏感）；处理目的：训练用户音色模型；是否本地落盘：是，见 4.3；传输地址：https://gramophone.data-baker.com
+· SDK：声纹识别；处理的信息：语音音频、声纹特征；是否敏感：是（敏感生物识别信息）；处理目的：声纹注册与比对；是否本地落盘：否；传输地址：https://openapi.data-baker.com
+· SDK：全部；处理的信息：设备型号、系统版本；是否敏感：否；处理目的：兼容性适配；是否本地落盘：否
+· SDK：全部；处理的信息：网络状态；是否敏感：否；处理目的：判断网络可用性；是否本地落盘：否
+· SDK：公共组件；处理的信息：匿名统计、崩溃日志；是否敏感：否；处理目的：使用频次统计、稳定性改进；是否本地落盘：是（临时文件）；传输地址：默认关闭，见 4.5
+
+4.2 敏感个人信息的特别要求
+
+以下 SDK 处理的信息属于敏感个人信息，接入方除取得一般同意外，还应以单独弹窗或单独勾选
+方式取得用户的单独同意，并告知必要性与对个人权益的影响：
+
+- 语音音频：识别、长语音、转换、复刻、声纹（全部涉及麦克风采集）
+- 声纹特征：声纹识别 SDK（属于生物识别信息）
+- 待合成文本：若文本中可能包含身份证号、银行卡号、健康信息等，接入方应避免传入或先行脱敏
+
+4.3 声音复刻 SDK 的本地音频留存
+
+声音复刻 SDK 在录制过程中会将音频写入本地文件：
+
+· 路径：应用私有目录 files/RecordingCollection/audio-{序号}.pcm；用途：分段录音缓存，用于上传；清理要求：训练提交成功后应及时删除
+· 路径：外部存储 RecordingCollection/audio.pcm；用途：兼容旧版本的录音文件；清理要求：训练结束后应删除
+
+接入方必须：
+
+1. 在隐私政策中告知"录音文件会临时保存在设备本地"；
+2. 在录制完成、提交训练后，或用户取消/退出时，清理上述文件；
+3. 不得将录音文件用于复刻以外的用途，不得长期留存。
+
+4.4 声音复刻 SDK 的手机号上传
+
+BakerVoiceEngraver.finishRecords(phone, notifyUrl) 的第一个参数为手机号，属可选参数。
+
+- 若传入手机号，将以 mobilePhone 字段上传至标贝服务端，用于训练进度短信通知；
+- 该短信由标贝发送，带有标贝签名，不建议在正式项目中传入；
+- 若业务确需传入，必须在自身隐私政策中告知用户"手机号将提供给标贝用于进度通知"，并取得同意；
+- 不传该参数不影响任何功能。
+
+4.5 匿名统计与崩溃日志（默认关闭）
+
+公共组件 bakerbasecomponent 具备匿名统计与崩溃日志上报能力，默认关闭：
+
+- 开启方式：BakerBaseConstants.setStatisticsEnabled(true) / setCrashReportEnabled(true)
+- 开启前，接入方必须已在隐私政策中告知用户，并取得同意
+- 上报内容已最小化为 SDK 标识、SDK 版本号与错误信息，不含应用包名与 clientId
+- 关闭状态下不产生任何统计或崩溃上报请求
+
+4.6 我们不会收集的信息
+
+任何 SDK 均不收集：MAC 地址、IMEI、MEID、IMSI、ICCID、通讯录、通话记录、短信、
+位置信息、相册、已安装应用列表、剪贴板内容、账号密码、身份证件信息。
+
+----------------------------------------
 
 五、必备的合规调用时序
 
-第一步：隐私政策同意
+5.1 通用原则
 
-  用户点击同意后：
-  VoiceConvertPrivacyConfig.setPrivacyPolicyAgreed(true);
+所有 SDK 必须遵循"先同意、后初始化、按需申请权限"的顺序：
 
-  用户拒绝或撤回同意：
-  VoiceConvertPrivacyConfig.setPrivacyPolicyAgreed(false);
+    用户进入功能页
+            │
+            ├─ 1. 检查是否已同意隐私政策
+            │      未同意 → 展示隐私政策并征得同意，同意前不得调用任何 SDK 接口
+            │
+            ├─ 2. 用户触发功能（点击按钮）
+            │
+            ├─ 3. 申请该功能所需权限（如 RECORD_AUDIO）
+            │      拒绝 → 提示并终止，不要静默重试
+            │
+            ├─ 4. 初始化 SDK 并调用功能接口
+            │
+            └─ 5. 页面销毁 → 调用 release / stop 释放录音与网络资源
 
-第二步：初始化与开始转换
+5.2 声音转换 SDK（内置门禁）
 
-  btnStart.setOnClickListener(v -> {
-      if (!VoiceConvertPrivacyConfig.isPrivacyPolicyAgreed()) {
-          showPrivacyDialog();
-          return;
-      }
-      if (!VoiceConvertPermission.ensureRecordAudioPermission(activity)) {
-          return;
-      }
-      convertManager = new VoiceConvertManager();
-      convertManager.init(context, clientId, clientSecret, authCallback);
-      convertManager.startFromMic(callBack);
-  });
+    // 用户同意隐私政策后
+    VoiceConvertPrivacyConfig.setPrivacyPolicyAgreed(true);
 
-第三步：权限回调处理
+    // 点击"开始转换"时
+    if (!VoiceConvertPermission.ensureRecordAudioPermission(activity)) return;
+    convertManager = new VoiceConvertManager();
+    convertManager.init(context, clientId, clientSecret, authCallback);
+    convertManager.startFromMic(callBack);
 
-  onRequestPermissionsResult(int requestCode, String[] permissions, int[] results)
-  当 requestCode == VoiceConvertPermission.REQUEST_CODE_RECORD_AUDIO 时，
-  根据 results[0] 是否为 PERMISSION_GRANTED 决定是否开始转换。
+    // 页面销毁
+    convertManager.stopAndReleaseRecord();
 
-第四步：页面销毁释放资源
+5.3 其他 SDK（由接入方自行控制门禁）
 
-  onDestroy() {
-      convertManager.stopAndReleaseRecord();
-  }
+    // 以语音识别为例：必须先判断用户同意状态
+    if (!userAgreedPrivacyPolicy) {
+        showPrivacyDialog();
+        return;
+    }
+    if (!hasRecordAudioPermission()) {
+        requestRecordAudioPermission();
+        return;
+    }
+    // 再初始化并开始识别
 
-第五步：录音知情提示
-
-  实现 VoiceConvertCallBack.onRecordWillStart()，
-  在此向用户明示"正在使用麦克风录音"。
-
+----------------------------------------
 
 六、禁止行为清单
 
 接入方不得实施以下行为：
 
-1. 在用户未同意隐私政策时调用 init、startFromMic、startFromBytes、sendAudio
-2. 在应用启动、开屏页、SDK 初始化阶段批量申请录音等权限
-3. 在用户不知情的情况下后台静默录音
-4. 将音频用于声音转换以外的任何用途（如声纹识别、训练、转售）
-5. 绕过 VoiceConvertPrivacyConfig 门禁，通过反射等方式直接调用内部方法
-6. 在自身隐私政策中隐瞒本 SDK 的信息处理行为
-7. 将 SDK 返回的音频用于违法违规内容生成
+1. 在用户未同意隐私政策时调用任一 SDK 的初始化、采集或上传接口；
+2. 在应用启动、开屏页、SDK 初始化阶段批量申请录音等权限；
+3. 在用户不知情的情况下后台静默录音、静默上传；
+4. 将音频用于所集成 SDK 功能以外的用途（如声纹识别、模型训练、转售、二次分发）；
+5. 绕过声音转换 SDK 的隐私门禁，通过反射等方式直接调用内部方法；
+6. 在自身隐私政策中隐瞒所集成 SDK 的信息处理行为；
+7. 将 SDK 返回的音频或文本用于违法违规内容生成；
+8. 未经用户单独同意即处理声纹等敏感个人信息；
+9. 长期留存声音复刻 SDK 产生的本地录音文件。
 
+----------------------------------------
 
 七、常见问题
 
-问：用户不同意隐私政策，能否先初始化 SDK？
-答：不能。init() 会直接返回错误，且不会发起任何网络请求。
+Q1：用户不同意隐私政策，能否先初始化 SDK？
+不能。声音转换 SDK 会直接拒绝并返回 19180004；其余 SDK 虽不强制拦截，但接入方必须在
+调用前自行判断同意状态。
 
-问：能否在 Application.onCreate 中申请录音权限？
-答：不能。这构成"强制、频繁、过度索取权限"。必须在用户点击"开始转换"时申请。
+Q2：能否在 Application.onCreate 中申请录音权限？
+不能，构成"强制、频繁、过度索取权限"。必须在用户点击对应功能时申请。
 
-问：SDK 会采集 IMEI 或 MAC 吗？
-答：不会。SDK 不具备该能力，也无需 READ_PHONE_STATE 权限。
+Q3：各 SDK 会采集 IMEI 或 MAC 吗？
+不会。全部 SDK 均不采集设备标识，也不需要 READ_PHONE_STATE 权限。
 
-问：来电时录音会怎样？
-答：SDK 通过音频焦点感知中断，自动停止录音并回调错误码，不读取通话状态。
+Q4：为什么只集成语音识别，却需要自己声明 RECORD_AUDIO？
+因为识别 SDK 的 Manifest 未声明该权限，需由宿主应用声明，详见 3.2。
 
-问：音频会被保存到服务器吗？
-答：不会。原始音频转换完成后立即丢弃，仅保留不超过 30 日的请求日志。
+Q5：语音合成会上传我的文本吗？
+会，待合成文本需上传至标贝云端合成。接入方应避免传入敏感文本或先行脱敏，并在隐私政策中告知。
 
-问：如何关闭统计上报？
-答：统计与崩溃上报默认关闭，无需额外操作。
-如需开启，调用 BakerBaseConstants.setStatisticsEnabled(true)。
+Q6：声音复刻的录音文件会留在手机里吗？
+会临时保存在应用私有目录与外部存储，接入方应在训练提交后清理，详见 4.3。
 
+Q7：如何关闭统计上报？
+统计与崩溃上报默认关闭，无需额外操作；如需开启，先告知用户并取得同意。
+
+Q8：换 SDK 时需要重新走一遍合规流程吗？
+需要。每个 SDK 处理的信息与权限不同，见第四章，应逐项在隐私政策中列明。
+
+----------------------------------------
 
 八、变更记录
 
-2.1.3  2026-12-17
-首次发布独立合规使用说明；新增隐私授权门禁、权限时机要求、禁止行为清单。
-
+· 版本：2.1.3；日期：2026-12-17；变更内容：首版发布，覆盖本仓库全部 Android SDK；明确各 SDK 权限与数据面；补充识别 SDK 权限声明说明、复刻 SDK 本地留存与手机号上传说明、声纹敏感性说明
 
 九、联系方式
 
-公司名称：标贝科技有限公司
-合规咨询邮箱：privacy@data-baker.com
-答复时限：15 个工作日
+· 项目：公司名称；内容：标贝科技有限公司
+· 项目：合规咨询邮箱；内容：privacy@data-baker.com
+· 项目：答复时限；内容：15 个工作日

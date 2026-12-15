@@ -2,23 +2,36 @@
 
 ### SDK 信息公示
 
+本仓库提供标贝科技全部 Android 语音 SDK，统一遵循同一份隐私政策与合规使用说明。
+
 | 项目 | 内容 |
 | --- | --- |
-| SDK 名称 | 标贝声音转换 Android SDK（Android） |
+| SDK 名称 | 标贝 Android SDK（含语音合成、语音识别、长语音识别、声音转换、声音复刻、声纹识别） |
 | 开发者 | 标贝科技有限公司 |
 | 版本号 | 2.1.3 |
 | 更新日期 | 2026-12-17 |
-| 主要功能 | 实时声音转换（音色转换），将用户语音转换为指定目标音色 |
-| 处理的个人信息 | 语音音频信息、网络状态、设备型号与系统版本 |
-| 权限清单 | `INTERNET`、`RECORD_AUDIO` |
-| 个人信息处理规则 | [SDK 隐私政策](https://www.data-baker.com/privacy_policy/privacy-policy-v2.1.3.html) |
-| 合规使用说明 | [SDK 合规使用说明](docs/voiceconvert/合规使用说明.md) |
-| 接入文档 | [声音转换 SDK 接入文档](docs/voiceconvert/接入文档.md) / [声音复刻 SDK 接入文档](#声音复刻) |
+| 主要功能 | 文本转语音、语音转文字、长音频识别、实时音色转换、用户音色复刻、声纹注册与比对 |
+| 处理的个人信息 | 语音音频、待合成文本、声纹特征、手机号（复刻可选）、网络状态、设备型号与系统版本 |
+| 个人信息处理规则 | [开放平台 SDK 隐私政策](https://www.data-baker.com/privacy_policy/privacy-policy-v2.1.3.html) |
+| 合规使用说明 | [标贝 Android SDK 合规使用说明](docs/合规使用说明.md) |
 
-> 本 SDK 不收集 MAC 地址、IMEI、IMSI 等设备标识，不具备定向推送与个性化推荐能力。
+### 各 SDK 权限与文档
 
-**合规集成必读**：接入前请先阅读 [SDK 合规使用说明](docs/voiceconvert/合规使用说明.md)，
-并确保在用户同意隐私政策后再调用 `VoiceConvertPrivacyConfig.setPrivacyPolicyAgreed(true)`。
+| SDK | 模块 | 权限 | 文档 |
+| --- | --- | --- | --- |
+| 语音合成 | `synthesizer` | `INTERNET` | 见仓库内 TTS 接入说明 |
+| 语音识别 | `bakerasr` | `RECORD_AUDIO`（**由宿主声明**） | 见仓库内 ASR 接入说明 |
+| 长语音识别 | `bakerlongtimeasr` | `INTERNET`、`RECORD_AUDIO`、`ACCESS_NETWORK_STATE` | 见仓库内长语音接入说明 |
+| 声音转换 | `voiceconvert` | `INTERNET`、`RECORD_AUDIO` | [接入文档](docs/voiceconvert/接入文档.md) |
+| 声音复刻 | `engravelib` | `INTERNET`、`RECORD_AUDIO`、`WRITE_EXTERNAL_STORAGE` | [声音复刻接入文档](#声音复刻) |
+| 声纹识别 | `bakervpr` | `INTERNET`、`ACCESS_NETWORK_STATE` | 见仓库内声纹接入说明 |
+
+> 全部 SDK 均不收集 MAC 地址、IMEI、IMSI 等设备标识，不具备定向推送与个性化推荐能力。
+> 各 SDK 的具体数据面、权限时机与禁止行为，以[合规使用说明](docs/合规使用说明.md)为准。
+
+**合规集成必读**：接入前请先阅读 [合规使用说明](docs/合规使用说明.md)。
+声音转换 SDK 已内置隐私门禁，须在用户同意隐私政策后调用
+`VoiceConvertPrivacyConfig.setPrivacyPolicyAgreed(true)`；其余 SDK 需由接入方自行控制调用时机。
 
 ## 声音复刻
 
