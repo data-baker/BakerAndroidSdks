@@ -82,39 +82,40 @@ def subtitle(doc, text):
     return p
 
 
-def h1(doc, text):
-    """一级标题：黑体三号"""
+def h1(doc, text, size=BODY_SIZE, font=HEAD_FONT, space_before=Pt(12)):
+    """一级标题：默认黑体三号"""
     p = doc.add_paragraph()
-    p.paragraph_format.space_before = Pt(12)
+    p.paragraph_format.space_before = space_before
     p.paragraph_format.space_after = Pt(6)
-    p.paragraph_format.line_spacing = LINE
-    p.paragraph_format.first_line_indent = Pt(32)
+    p.paragraph_format.line_spacing = Pt(size.pt * 1.875)
+    p.paragraph_format.first_line_indent = Pt(size.pt * 2)
     r = p.add_run(text)
-    set_run_font(r, HEAD_FONT, BODY_SIZE, bold=False)
+    set_run_font(r, font, size, bold=False)
     return p
 
 
-def h2(doc, text):
-    """二级标题：宋体三号加粗"""
+def h2(doc, text, size=BODY_SIZE, font=BODY_FONT):
+    """二级标题：默认宋体三号加粗"""
     p = doc.add_paragraph()
     p.paragraph_format.space_before = Pt(6)
     p.paragraph_format.space_after = Pt(0)
-    p.paragraph_format.line_spacing = LINE
-    p.paragraph_format.first_line_indent = Pt(32)
+    p.paragraph_format.line_spacing = Pt(size.pt * 1.875)
+    p.paragraph_format.first_line_indent = Pt(size.pt * 2)
     r = p.add_run(text)
-    set_run_font(r, BODY_FONT, BODY_SIZE, bold=True)
+    set_run_font(r, font, size, bold=True)
     return p
 
 
-def body(doc, text, indent=True, bold=False):
+def body(doc, text, indent=True, bold=False, size=BODY_SIZE, line=None):
+    """正文段落。line 为空时按字号自动取行距。"""
     p = doc.add_paragraph()
-    p.paragraph_format.line_spacing = LINE
+    p.paragraph_format.line_spacing = line if line is not None else Pt(size.pt * 1.875)
     p.paragraph_format.space_before = Pt(0)
     p.paragraph_format.space_after = Pt(0)
     if indent:
-        p.paragraph_format.first_line_indent = Pt(32)
+        p.paragraph_format.first_line_indent = Pt(size.pt * 2)
     r = p.add_run(text)
-    set_run_font(r, BODY_FONT, BODY_SIZE, bold=bold)
+    set_run_font(r, BODY_FONT, size, bold=bold)
     return p
 
 
@@ -125,14 +126,14 @@ def blank(doc, size=Pt(16)):
     return p
 
 
-def caption(doc, text):
+def caption(doc, text, size=None):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(6)
     p.paragraph_format.space_after = Pt(2)
     p.paragraph_format.line_spacing = Pt(20)
     r = p.add_run(text)
-    set_run_font(r, HEAD_FONT, Pt(10.5), bold=True)
+    set_run_font(r, HEAD_FONT, size if size is not None else Pt(10.5), bold=True)
     return p
 
 
@@ -171,6 +172,17 @@ def table(doc, headers, rows, widths=None, cap=None):
             set_run_font(r, BODY_FONT, TABLE_SIZE)
 
     if widths:
+        #固定表格布局，并同时设置 tblGrid 列宽与单元格宽度，
+        #否则渲染器会按等分重新分配列宽，导致列宽设置失效。
+        tblPr = t._tbl.tblPr
+        for old in tblPr.findall(qn("w:tblLayout")):
+            tblPr.remove(old)
+        layout = OxmlElement("w:tblLayout")
+        layout.set(qn("w:type"), "fixed")
+        tblPr.append(layout)
+
+        for i, w in enumerate(widths):
+            t.columns[i].width = Cm(w)
         for row in t.rows:
             for i, w in enumerate(widths):
                 row.cells[i].width = Cm(w)
