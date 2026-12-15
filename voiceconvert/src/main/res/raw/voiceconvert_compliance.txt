@@ -26,6 +26,10 @@
 
 违反上述任一项，SDK 将拒绝服务或由接入方承担相应合规责任。
 
+本SDK隐私政策官方地址（请在您的隐私政策中直接引用该链接）：
+https://www.data-baker.com/privacy_policy/privacy-policy-v2.1.3.html
+接入方也可通过 VoiceConvertPrivacyConfig.getPrivacyPolicyUrl() 动态获取，避免链接写死后过期。
+
 
 二、权限申请说明
 
