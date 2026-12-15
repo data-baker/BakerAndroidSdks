@@ -7,7 +7,6 @@ import android.media.AudioRecord;
 import android.media.MediaRecorder;
 import android.os.Build;
 import android.text.TextUtils;
-import android.util.Log;
 
 import androidx.core.app.ActivityCompat;
 
@@ -20,6 +19,7 @@ import com.databaker.voiceconvert.bean.AudioResp;
 import com.databaker.voiceconvert.callback.AuthCallback;
 import com.databaker.voiceconvert.callback.VoiceConvertCallBack;
 import com.databaker.voiceconvert.util.ArrayUtils;
+import com.databaker.voiceconvert.util.Utils;
 import com.google.gson.Gson;
 
 import org.jetbrains.annotations.NotNull;
@@ -40,7 +40,9 @@ import okio.ByteString;
 
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 import static com.databaker.voiceconvert.Constants.ERROR_NO_PERMISSION;
+import static com.databaker.voiceconvert.Constants.ERROR_NO_PRIVACY_AGREED;
 import static com.databaker.voiceconvert.Constants.ERROR_NO_TOKEN;
+import static com.databaker.voiceconvert.Constants.ERROR_RECORD_OVERTIME;
 import static com.databaker.voiceconvert.Constants.ERROR_WEB_SOCKET;
 
 public class VoiceConvertManager {
@@ -53,9 +55,24 @@ public class VoiceConvertManager {
     private VoiceConvertCallBack mCallBack;
     private WebSocketClient webSocketClient;
     private boolean needRecorder = true;
+    /**
+     * 单次录音时长上限，默认 60 秒，防止后台长时间采集。
+     */
+    private long maxRecordDuration = 60 * 1000L;
+    private long recordStartTime = 0L;
+    private boolean personalizedDisplayEnabled = false;
 
     public void init(@NotNull Context context, @NotNull String clientId, @NotNull String clientSecret, AuthCallback authCallback) {
         mContext = context;
+
+        if (!VoiceConvertPrivacyConfig.isPrivacyPolicyAgreed()) {
+            if (authCallback != null) {
+                authCallback.onError(new IllegalStateException(
+                        "用户尚未同意《标贝声音转换SDK隐私政策》，请先调用"
+                                + "VoiceConvertPrivacyConfig.setPrivacyPolicyAgreed(true)"));
+            }
+            return;
+        }
 
         if (TextUtils.isEmpty(clientId)) {
             if (authCallback != null) {
@@ -99,7 +116,7 @@ public class VoiceConvertManager {
 
             @Override
             public void onFailure(Exception e) {
-                Log.e("LongTimeAsrImpl", "baker long time asr sdk init token error, " + e.getMessage());
+                Utils.log("voice convert sdk init token error, " + e.getMessage());
                 e.printStackTrace();
                 if (authCallback != null) {
                     authCallback.onError(new RuntimeException("baker long time asr sdk init token error, " + e.getMessage()));
@@ -114,6 +131,10 @@ public class VoiceConvertManager {
      */
     public void startFromMic(VoiceConvertCallBack callBack) {
         mCallBack = callBack;
+        if (!VoiceConvertPrivacyConfig.isPrivacyPolicyAgreed()) {
+            onError(ERROR_NO_PRIVACY_AGREED, "用户未同意隐私政策，禁止采集音频", "");
+            return;
+        }
         if (Build.VERSION.SDK_INT > 23) {
             int resultCode = ActivityCompat.checkSelfPermission(mContext, Manifest.permission.RECORD_AUDIO);
             if (resultCode != PERMISSION_GRANTED) {
@@ -122,7 +143,7 @@ public class VoiceConvertManager {
             }
         }
 
-        if (token.isEmpty()) {
+        if (TextUtils.isEmpty(token)) {
             onError(ERROR_NO_TOKEN, "请先调用 init 方法初始化", "");
             return;
         }
@@ -135,7 +156,11 @@ public class VoiceConvertManager {
      */
     public void startFromBytes(VoiceConvertCallBack callBack) {
         mCallBack = callBack;
-        if (token.isEmpty()) {
+        if (!VoiceConvertPrivacyConfig.isPrivacyPolicyAgreed()) {
+            onError(ERROR_NO_PRIVACY_AGREED, "用户未同意隐私政策，禁止上传音频", "");
+            return;
+        }
+        if (TextUtils.isEmpty(token)) {
             onError(ERROR_NO_TOKEN, "请先调用 init 方法初始化", "");
             return;
         }
@@ -144,7 +169,11 @@ public class VoiceConvertManager {
     }
 
     public void sendAudio(byte[] byteArray, boolean isLast) {
-        if (token.isEmpty()) {
+        if (!VoiceConvertPrivacyConfig.isPrivacyPolicyAgreed()) {
+            onError(ERROR_NO_PRIVACY_AGREED, "用户未同意隐私政策，禁止上传音频", "");
+            return;
+        }
+        if (TextUtils.isEmpty(token)) {
             onError(ERROR_NO_TOKEN, "请先调用 init 方法初始化", "");
             return;
         }
@@ -245,6 +274,36 @@ public class VoiceConvertManager {
         enableAlign = bool;
     }
 
+    /**
+     * 设置是否允许个性化内容展示。
+     *
+     * <p>本 SDK <b>不含</b>定向推送、个性化推荐与广告投放能力。该接口为合规声明接口：
+     * 无论传入 true 或 false，SDK 均不会进行任何个性化推荐或信息推送，
+     * 也不会基于用户信息构建画像。</p>
+     *
+     * @param enabled 接入方业务侧的个性化展示开关，SDK 侧不产生实际推送行为
+     */
+    public void setPersonalizedDisplayEnabled(boolean enabled) {
+        this.personalizedDisplayEnabled = enabled;
+        Utils.log("personalizedDisplayEnabled = " + enabled + "（SDK 不具备推送能力）");
+    }
+
+    /**
+     * 查询个性化展示开关状态。
+     */
+    public boolean isPersonalizedDisplayEnabled() {
+        return personalizedDisplayEnabled;
+    }
+
+    /**
+     * 设置单次录音时长上限，防止长时间采集。
+     *
+     * @param durationMs 上限毫秒数，小于等于 0 表示不限制；默认 60000（60 秒）
+     */
+    public void setMaxRecordDuration(long durationMs) {
+        this.maxRecordDuration = durationMs;
+    }
+
     public void stopConvert() {
         if (webSocketClient != null) {
             if (webSocketClient.getWebSocket() != null) {
@@ -260,14 +319,32 @@ public class VoiceConvertManager {
             // new一个byte数组用来存一些字节数据，大小为缓冲区大小
             byte[] audiodata;
             while (status == Status.STATUS_START) {
+                //可能已被 stopAndReleaseRecord() 释放，避免空指针
+                final AudioRecord record = audioRecord;
+                if (record == null) {
+                    Utils.log("audioRecord released, stop reading");
+                    break;
+                }
+                //超过单次录音时长上限，自动停止采集，避免长时间后台录音
+                if (maxRecordDuration > 0
+                        && System.currentTimeMillis() - recordStartTime > maxRecordDuration) {
+                    Utils.log("record duration limit reached, auto stop");
+                    stopRecord();
+                    packageAudioSend(new byte[]{}, true);
+                    if (mCallBack != null) {
+                        mCallBack.onError(ERROR_RECORD_OVERTIME,
+                                "录音时长已超过设定上限，已自动停止", "");
+                    }
+                    break;
+                }
                 audiodata = new byte[Constants.bufferSizeForUpload];
-                readsize = audioRecord.read(audiodata, 0, Constants.bufferSizeForUpload);
+                readsize = record.read(audiodata, 0, Constants.bufferSizeForUpload);
                 if (readsize == Constants.bufferSizeForUpload) {
-                    Log.e("VoiceConvertManager", "readsize = " + readsize);
+                    Utils.log("readsize = " + readsize);
                     packageAudioSend(audiodata, false);
                     calculateVolume(audiodata);
                 } else {
-                    Log.e("VoiceConvertManager", "readsize < 0, " + readsize);
+                    Utils.log("readsize < 0, " + readsize);
                     status = Status.STATUS_STOP;
                     if (readsize > 0) {
                         packageAudioSend(audiodata, true);
@@ -284,6 +361,14 @@ public class VoiceConvertManager {
      * 开始录音
      */
     public void startRecord() {
+        if (!VoiceConvertPrivacyConfig.isPrivacyPolicyAgreed()) {
+            onError(ERROR_NO_PRIVACY_AGREED, "用户未同意隐私政策，禁止采集音频", "");
+            return;
+        }
+        if (mCallBack != null) {
+            //采集前知情提示，接入方应在此向用户明示正在录音
+            mCallBack.onRecordWillStart();
+        }
         if (audioRecord == null) {
             // 获得缓冲区字节大小
             bufferSizeInBytes = AudioRecord.getMinBufferSize(AUDIO_SAMPLE_RATE,
@@ -297,6 +382,7 @@ public class VoiceConvertManager {
             status = Status.STATUS_STOP;
         }
         audioRecord.startRecording();
+        recordStartTime = System.currentTimeMillis();
         if (mCallBack != null) {
             mCallBack.canSpeech();
         }
@@ -311,6 +397,7 @@ public class VoiceConvertManager {
         }
         //将录音状态设置成正在录音状态
         status = Status.STATUS_STOP;
+        recordStartTime = 0L;
     }
 
     private long time;
@@ -398,5 +485,24 @@ public class VoiceConvertManager {
         if (mCallBack != null) {
             mCallBack = null;
         }
+    }
+
+    /**
+     * 立即停止采集并释放麦克风资源。
+     *
+     * <p>建议在承载转换功能的页面或 Fragment 的 {@code onDestroy} 中调用，
+     * 确保页面销毁后不再占用麦克风、不再上传音频。</p>
+     */
+    public void stopAndReleaseRecord() {
+        stopRecord();
+        if (audioRecord != null) {
+            try {
+                audioRecord.release();
+            } catch (Exception e) {
+                Utils.log("release audioRecord error: " + e.getMessage());
+            }
+            audioRecord = null;
+        }
+        status = Status.STATUS_NO_READY;
     }
 }

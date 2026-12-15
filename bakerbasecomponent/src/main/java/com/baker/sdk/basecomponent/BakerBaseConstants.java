@@ -11,6 +11,22 @@ import java.util.List;
  */
 public class BakerBaseConstants {
     private static boolean isDebug = false;
+
+    /**
+     * 是否允许上报匿名统计信息。
+     *
+     * <p>出于个人信息保护要求，默认<b>关闭</b>。须由接入方在隐私政策中告知用户后，
+     * 通过 {@link #setStatisticsEnabled(boolean)} 显式开启。</p>
+     */
+    private static boolean sStatisticsEnabled = false;
+
+    /**
+     * 是否允许上报崩溃日志。
+     *
+     * <p>默认<b>关闭</b>。开启后 SDK 才会注册全局异常捕获并向服务端上报崩溃堆栈。</p>
+     */
+    private static boolean sCrashReportEnabled = false;
+
     public static String TAG_TTS_ONLINE = "android_sdk_tts_online";
     public static String TAG_TTS_OFFLINE = "android_sdk_tts_offline";
     public static String TAG_ASR_ONLINE = "android_sdk_asr_online";
@@ -37,6 +53,22 @@ public class BakerBaseConstants {
 
     public static void setIsDebug(boolean debug) {
         isDebug = debug;
+    }
+
+    public static boolean isStatisticsEnabled() {
+        return sStatisticsEnabled;
+    }
+
+    public static void setStatisticsEnabled(boolean enabled) {
+        sStatisticsEnabled = enabled;
+    }
+
+    public static boolean isCrashReportEnabled() {
+        return sCrashReportEnabled;
+    }
+
+    public static void setCrashReportEnabled(boolean enabled) {
+        sCrashReportEnabled = enabled;
     }
 
     public static final boolean K16 = true;

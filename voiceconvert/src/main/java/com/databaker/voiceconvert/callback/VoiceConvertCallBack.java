@@ -3,6 +3,17 @@ package com.databaker.voiceconvert.callback;
 public interface VoiceConvertCallBack {
 
     /**
+     * 即将开始录音回调（合规用）。
+     *
+     * <p>SDK 在真正调用麦克风采集前回调此方法，接入方应在此向用户明示
+     * "正在使用麦克风进行录音"，例如展示录音状态提示或申请录音权限。</p>
+     *
+     * <p>已实现为 default 方法，存量接入方无需修改代码即可编译通过。</p>
+     */
+    default void onRecordWillStart() {
+    }
+
+    /**
      * 授权验证通过，且与服务器连接成功，准备就绪回调
      */
     void onReady();

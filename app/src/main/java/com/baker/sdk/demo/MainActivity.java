@@ -22,17 +22,20 @@ import pub.devrel.easypermissions.EasyPermissions;
  * @author hsj55
  */
 public class MainActivity extends AppCompatActivity implements EasyPermissions.PermissionCallbacks {
+    /**
+     * 仅声明 Demo 各功能实际需要的权限。
+     * 已移除 READ_PHONE_STATE：SDK 录音中断改为音频焦点方案，不再读取通话状态。
+     */
     private final String[] permissions = new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE,
-            Manifest.permission.RECORD_AUDIO,Manifest.permission.READ_EXTERNAL_STORAGE,Manifest.permission.READ_PHONE_STATE};
+            Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_EXTERNAL_STORAGE};
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        if (!EasyPermissions.hasPermissions(this, permissions)) {
-            EasyPermissions.requestPermissions(this, "需要获取您的权限", 1, permissions);
-        }
+        //合规要求：不得在应用启动时批量申请权限。
+        //各功能入口（asr / voiceConvert / voiceEngrave 等）已在用户点击时按需申请。
     }
 
     public void asr(View view) {

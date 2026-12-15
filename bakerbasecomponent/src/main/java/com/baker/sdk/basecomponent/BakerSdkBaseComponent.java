@@ -51,8 +51,13 @@ public class BakerSdkBaseComponent {
         }
         if (!isExist) {
             components.add(new BakerBaseComponent(tag, clientId, packageName, versionName, uuid));
-            StatisticsUtils.statistics(context, tag);
-            BakerCrashUtils.getInstance().init(context, tag);
+            //统计与崩溃上报默认关闭，须接入方显式开启，避免静默收集设备与应用信息
+            if (BakerBaseConstants.isStatisticsEnabled()) {
+                StatisticsUtils.statistics(context, tag);
+            }
+            if (BakerBaseConstants.isCrashReportEnabled()) {
+                BakerCrashUtils.getInstance().init(context, tag);
+            }
 //            WriteLog.openStream(context);
         }
     }

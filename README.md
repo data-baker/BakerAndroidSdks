@@ -1,3 +1,25 @@
+## 标贝 Android SDK 仓库
+
+### SDK 信息公示
+
+| 项目 | 内容 |
+| --- | --- |
+| SDK 名称 | 标贝声音转换 Android SDK（Android） |
+| 开发者 | 标贝科技有限公司 |
+| 版本号 | 2.1.3 |
+| 更新日期 | 2026-12-17 |
+| 主要功能 | 实时声音转换（音色转换），将用户语音转换为指定目标音色 |
+| 处理的个人信息 | 语音音频信息、网络状态、设备型号与系统版本 |
+| 权限清单 | `INTERNET`、`RECORD_AUDIO` |
+| 个人信息处理规则 | [SDK 隐私政策](docs/voiceconvert/隐私政策.md) |
+| 合规使用说明 | [SDK 合规使用说明](docs/voiceconvert/合规使用说明.md) |
+| 接入文档 | [声音转换 SDK 接入文档](docs/voiceconvert/接入文档.md) / [声音复刻 SDK 接入文档](#声音复刻) |
+
+> 本 SDK 不收集 MAC 地址、IMEI、IMSI 等设备标识，不具备定向推送与个性化推荐能力。
+
+**合规集成必读**：接入前请先阅读 [SDK 合规使用说明](docs/voiceconvert/合规使用说明.md)，
+并确保在用户同意隐私政策后再调用 `VoiceConvertPrivacyConfig.setPrivacyPolicyAgreed(true)`。
+
 ## 声音复刻
 
 ### Android SDK
@@ -34,21 +56,33 @@ dependencies {
 
 注意：SDK 内使用了 okhttp、gson 所以需要开发者添加以这两个库，若工程内已存在，无需重复添加。okhttp 请使用 4.x 版本，以免出现版本兼容 bug。
 
-1. 在主 **Module** 的 **AndroidManifest.xml** 文件中添加网络权限。**安卓 6.0** 及以上系统版本在使用声音复刻 **SDK** 的时候，必须要申请 **RECORD_AUDIO 和 WRITE_EXTERNAL_STORAGE** 权限
+1. 在**主 Module** 的 **AndroidManifest.xml** 文件中声明权限。SDK 遵循**最小必要**原则，仅需以下权限：
 
 ```XML
 <uses-permission android:name="android.permission.INTERNET" />
 <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
-<uses-permission android:name="android.permission.READ_PHONE_STATE" />
 ```
 
-1. 在主 **Module** 的 **AndroidManifest.xml** 文件中的 **application** 节点添加以下属性。
+**权限使用说明（务必明示）**
+
+| 权限 | 是否必需 | 使用目的 | 申请时机 | 拒绝后果 |
+| --- | --- | --- | --- | --- |
+| `INTERNET` | 必需 | 与标贝云端建立加密连接、完成鉴权与音频上行 | 由系统在安装时授予，无需动态申请 | 无法使用 SDK 功能 |
+| `RECORD_AUDIO` | 必需 | 采集用户语音，用于声音转换 / 声音复刻 | **仅在用户点击“开始录音/开始转换”时动态申请**，不得在应用启动或 SDK 初始化时申请 | 返回错误码，录音功能不可用，其他功能不受影响 |
+
+> **请勿**额外声明 `READ_PHONE_STATE`、`WRITE_EXTERNAL_STORAGE`、`READ_EXTERNAL_STORAGE`、
+> `ACCESS_FINE_LOCATION` 等权限——SDK 录音中断已改为音频焦点方案，不再需要读取通话状态；
+> 音频数据以流式传输，不落盘外部存储。
+
+1. 在主 **Module** 的 **AndroidManifest.xml** 文件中的 **application** 节点添加以下属性
+   （仅当接入方需要兼容 Android 10 以下的分区存储行为时添加 `requestLegacyExternalStorage`）。
 
 ```XML
-android:usesCleartextTraffic="true"
 android:requestLegacyExternalStorage="true"
 ```
+
+> SDK 与标贝服务端之间使用 `wss://` 与 `https://` 加密传输，**无需**开启
+> `android:usesCleartextTraffic="true"`。为保障音频数据安全，请勿为 SDK 相关域名放开明文流量。
 
 Eclipse 环境也遵循相关集成 jar 包的方式即可。
 
@@ -92,13 +126,13 @@ SDK 中用到了 okhttp 和 gson，所以需要将这两个包的混淆代码添
    1. 可通过调用 BakerVoiceEngraver.getInstance()。initSDK（Context context， String clientId， String clientSecret， String queryID）实现初始化。前三个参数是必传参数，clientId 和 clientSecret 是授权信息。第四个参数 queryID 可传空。这个 queryID 的作用是与当前训练的声音模型 ID 关联，存储备份在标贝服务器。以备后期可通过 queryId 查询到与此管理的所有声音模型信息。
    2. 如果在初始化时未上传 queryId，也可以调用 BakerVoiceEngraver.getInstance（）。setQueryId（String queryID）方法设置 queryID，但设置 queryID 一定要在调用 getVoiceMouldId（）方法之前调用，即第 4 步之前设置。在产出声音模型 ID 时，就需要将 queryId 与声音模型 ID 关联存储。
 3. 环境噪音检测
-   1. 在此步之前，请务必申请到 Manifest.permission.RECORD_AUDIO， Manifest.permission.WRITE_EXTERNAL_STORAGE 这 2 个权限。SDK 中也做了权限检测，无权限检测会上报错误信息。
+   1. 在此步之前，请务必申请到 Manifest.permission.RECORD_AUDIO， Manifest.permission.WRITE_EXTERNAL_STORAGE 这 2 个权限（权限用途与申请时机见上文“权限使用说明”，须在用户点击开始检测时申请）。SDK 中也做了权限检测，无权限检测会上报错误信息。
    2. BakerVoiceEngraver.getInstance().setDetectCallback(DetectCallback callback);设置噪音检测的回调。检测过程中会将实时分贝数据、检测最终结果、错误信息等通过回调接口中的方法返回。DetectCallback 接口的具体信息请参考 xxx。
    3. 调用 BakerVoiceEngraver.getInstance（）。startDBDetection();方法开启噪音检测。检测时长是 3 秒。
    4. 噪音检测通过固定算法得出环境声音分贝值作为检测终值，如果终值大于 70 分贝，是不允许进行后续步骤的，因为环境太嘈杂，会直接影响训练出来的声音的品质。可以参考 demo 中对于返回结果的提示以及逻辑处理，如果噪音检测不通过，可以换环境在相对安静的空间内重新检测。重新检测也是调用 BakerVoiceEngraver.getInstance（）。startDBDetection();方法。
    5. 理论上是环境越安静，录音效果越好，训练出来的声音品质会越好。所以对这个噪音的限制，SDK 只做不能超过 70 分贝的最大值限制。使用 SDK 的亲们可以在自己的应用中灵活做二次限制。
 4. 获取录音文本，并录音上传。
-   1. 在此步也请一定确保申请到 Manifest.permission.RECORD_AUDIO， Manifest.permission.WRITE_EXTERNAL_STORAGE 这 2 个权限。SDK 中也做了权限检测，无权限检测会上报错误信息。
+   1. 在此步也请一定确保申请到 Manifest.permission.RECORD_AUDIO， Manifest.permission.WRITE_EXTERNAL_STORAGE 这 2 个权限（须在用户点击开始录音时申请）。SDK 中也做了权限检测，无权限检测会上报错误信息。
    2. BakerVoiceEngraver.getInstance().setContentTextCallback(ContentTextCallback callback);设置获取录音文本的回调。文本信息或错误信息都将通过回调方法返回。
    3. BakerVoiceEngraver.getInstance().setRecordCallback(RecordCallback callback);设置录音、上传、识别检测、错误信息等接口方法的回调。
    4. BakerVoiceEngraver.getInstance().getTextList();调用此方法获取录音文本信息。参考 demo，将返回的文本信息列表分条展示，供用户完成录音流程。

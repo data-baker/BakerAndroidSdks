@@ -7,8 +7,6 @@ import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.os.Build;
-import android.telephony.PhoneStateListener;
-import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -41,7 +39,6 @@ public class BakerRecognizer implements EventManager {
     private String url = BakerPrivateConstants.baseUrl;
 
     private AudioManager mAudioManager;
-    private TelephonyManager mTelephonyManager;
     private AudioFocusRequest mFocusRequest;
     private BakerTokenManager tokenManager;
 
@@ -76,7 +73,6 @@ public class BakerRecognizer implements EventManager {
         }
 
         mAudioManager = (AudioManager) mContext.getSystemService(Context.AUDIO_SERVICE);
-        mTelephonyManager = (TelephonyManager) mContext.getSystemService(Context.TELEPHONY_SERVICE);
     }
 
     public void initSdk(Context context, String clientId, String secret, BakerRecognizerCallback callBack) {
@@ -116,7 +112,6 @@ public class BakerRecognizer implements EventManager {
         }
 
         mAudioManager = (AudioManager) mContext.getSystemService(Context.AUDIO_SERVICE);
-        mTelephonyManager = (TelephonyManager) mContext.getSystemService(Context.TELEPHONY_SERVICE);
 
         //初始化基础库
         BakerBaseConstants.setIsDebug(isDebug);
@@ -373,10 +368,6 @@ public class BakerRecognizer implements EventManager {
                 e.printStackTrace();
             }
         }
-        if (mTelephonyManager != null) {
-            //手动注册对PhoneStateListener中的listen_call_state状态进行监听
-            mTelephonyManager.listen(mPhoneStateListener, PhoneStateListener.LISTEN_CALL_STATE);
-        }
     }
 
     private void reset() {
@@ -387,36 +378,19 @@ public class BakerRecognizer implements EventManager {
                 mAudioManager.abandonAudioFocus(audioFocusChangeListener);
             }
         }
-        if (mTelephonyManager != null) {
-            mTelephonyManager.listen(mPhoneStateListener, PhoneStateListener.LISTEN_NONE);
-        }
     }
-
-    private final PhoneStateListener mPhoneStateListener = new PhoneStateListener() {
-        @Override
-        public void onCallStateChanged(int state, String phoneNumber) {
-            switch (state) {
-                case TelephonyManager.CALL_STATE_OFFHOOK:
-                    //电话通话的状态
-                    break;
-                case TelephonyManager.CALL_STATE_RINGING:
-                    //电话响铃的状态
-                    stopAsr();
-                    if (mCallBack != null) {
-                        mCallBack.onError(new BakerException(BakerAsrConstants.ERROR_TYPE_RECORD_INTERRUPTION, "audioRecord is been interrupt"));
-                    }
-                    break;
-                default:
-                    break;
-            }
-            super.onCallStateChanged(state, phoneNumber);
-        }
-    };
 
     private final AudioManager.OnAudioFocusChangeListener audioFocusChangeListener = new AudioManager.OnAudioFocusChangeListener() {
         @Override
         public void onAudioFocusChange(int i) {
-
+            //来电或其它应用抢占音频时中断识别。
+            //以音频焦点替代原通话状态监听，避免申请 READ_PHONE_STATE 权限。
+            if (i == AudioManager.AUDIOFOCUS_LOSS || i == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                stopAsr();
+                if (mCallBack != null) {
+                    mCallBack.onError(new BakerException(BakerAsrConstants.ERROR_TYPE_RECORD_INTERRUPTION, "audioRecord is been interrupt"));
+                }
+            }
         }
     };
 
@@ -439,4 +413,3 @@ public class BakerRecognizer implements EventManager {
         }
     }
 }
-

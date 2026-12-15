@@ -11,8 +11,6 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
-import android.telephony.PhoneStateListener;
-import android.telephony.TelephonyManager;
 import android.util.Base64;
 
 import androidx.annotation.NonNull;
@@ -53,7 +51,6 @@ public class RecordUtil {
     private static Context mContext;
     private static AudioManager mAudioManager;
     private static AudioFocusRequest mFocusRequest;
-    private static TelephonyManager mTelephonyManager;
     private static Recorder mRecorder;
 
     private static File mAudioFile = new File(Environment.getExternalStorageDirectory() + File.separator + "RecordingCollection" + File.separator + "audio.pcm");
@@ -411,42 +408,14 @@ public class RecordUtil {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        if (mTelephonyManager == null) {
-            mTelephonyManager = (TelephonyManager) mContext.getSystemService(Context.TELEPHONY_SERVICE);
-        }
-        try {
-            //手动注册对PhoneStateListener中的listen_call_state状态进行监听
-            mTelephonyManager.listen(mPhoneStateListener, PhoneStateListener.LISTEN_CALL_STATE);
-        } catch (SecurityException e) {
-            e.printStackTrace();
-        }
-
     }
-
-    private static final PhoneStateListener mPhoneStateListener = new PhoneStateListener() {
-        @Override
-        public void onCallStateChanged(int state, String phoneNumber) {
-            switch (state) {
-                case TelephonyManager.CALL_STATE_OFFHOOK:
-                    //电话通话的状态
-                    break;
-                case TelephonyManager.CALL_STATE_RINGING:
-                    LogUtil.e("电话进来了");
-                    //电话响铃的状态
-                    if (recordUtilCallback != null && recording) {
-                        recordUtilCallback.netRecordError(VoiceEngraveConstants.ERROR_CODE_INTERRUPT, "Recording interruption due to abnormality");
-                    }
-                    stopRecord();
-                    break;
-            }
-            super.onCallStateChanged(state, phoneNumber);
-        }
-    };
 
     private static final AudioManager.OnAudioFocusChangeListener audioFocusChangeListener = new AudioManager.OnAudioFocusChangeListener() {
         @Override
         public void onAudioFocusChange(int i) {
-            if (i == AudioManager.AUDIOFOCUS_LOSS) {
+            //AUDIOFOCUS_LOSS：长时间失去焦点；AUDIOFOCUS_LOSS_TRANSIENT：来电等临时抢占音频。
+            //二者均需中断录音，以音频焦点替代原通话状态监听，避免申请 READ_PHONE_STATE 权限。
+            if (i == AudioManager.AUDIOFOCUS_LOSS || i == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
                 LogUtil.e("失去了焦点");
                 if (recordUtilCallback != null && recording) {
                     recordUtilCallback.netRecordError(VoiceEngraveConstants.ERROR_CODE_INTERRUPT, "Recording interruption due to abnormality");
@@ -457,9 +426,7 @@ public class RecordUtil {
     };
 
     private static void reset() {
-        if (mTelephonyManager != null) {
-            mTelephonyManager.listen(mPhoneStateListener, PhoneStateListener.LISTEN_NONE);
-        }
+        //录音中断统一由音频焦点回调处理，不再依赖 TelephonyManager 与 READ_PHONE_STATE 权限
     }
 
     private static byte[] remaining;

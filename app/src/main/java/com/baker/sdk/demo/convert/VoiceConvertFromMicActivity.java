@@ -20,6 +20,7 @@ import com.baker.sdk.demo.base.Constants;
 import com.baker.sdk.demo.util.player.BakerPlayer;
 import com.baker.sdk.demo.util.player.PlayerCallBack;
 import com.databaker.voiceconvert.VoiceConvertManager;
+import com.databaker.voiceconvert.VoiceConvertPrivacyConfig;
 import com.databaker.voiceconvert.callback.AuthCallback;
 import com.databaker.voiceconvert.callback.VoiceConvertCallBack;
 import com.jaredrummler.materialspinner.MaterialSpinner;
@@ -47,6 +48,10 @@ public class VoiceConvertFromMicActivity extends BakerBaseActivity {
 
         mSharedPreferences = getSharedPreferences(Constants.SP_TABLE_NAME, Context.MODE_PRIVATE);
         initView();
+
+        // 合规说明：正式应用必须先在用户点击"同意隐私政策"后再调用本方法。
+        // Demo 为便于演示，进入页面即视为用户已同意，实际项目请勿照搬。
+        VoiceConvertPrivacyConfig.setPrivacyPolicyAgreed(true);
 
         // 1. 初始化和授权
         convertManager = new VoiceConvertManager();

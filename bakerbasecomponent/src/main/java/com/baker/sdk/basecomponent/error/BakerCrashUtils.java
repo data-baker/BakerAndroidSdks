@@ -37,8 +37,8 @@ public class BakerCrashUtils implements Thread.UncaughtExceptionHandler {
     private BakerCrashUtils() {
         //系统默认处理类
         mDefaultHandler = Thread.getDefaultUncaughtExceptionHandler();
-        //设置该类为系统默认处理类
-        Thread.setDefaultUncaughtExceptionHandler(this);
+        //不在构造方法中注册全局异常捕获，避免静默接管宿主应用的崩溃处理。
+        //仅在接入方开启崩溃上报后，由 init() 显式注册。
     }
 
     private static class InnerClass {
@@ -53,9 +53,15 @@ public class BakerCrashUtils implements Thread.UncaughtExceptionHandler {
      * 初始化
      */
     public void init(Context context, String tag) {
+        if (!BakerBaseConstants.isCrashReportEnabled()) {
+            return;
+        }
         if (context != null) {
             this.mContext = context.getApplicationContext();
         }
+
+        //设置该类为系统默认处理类
+        Thread.setDefaultUncaughtExceptionHandler(this);
 
         //每次初始化检测上次如果有崩溃信息，就上传服务器，然后删除记录的信息
         uploadErrorInfo(tag);
@@ -121,6 +127,12 @@ public class BakerCrashUtils implements Thread.UncaughtExceptionHandler {
 
     @Override
     public void uncaughtException(Thread t, Throwable e) {
+        if (!BakerBaseConstants.isCrashReportEnabled() || mContext == null) {
+            if (mDefaultHandler != null) {
+                mDefaultHandler.uncaughtException(t, e);
+            }
+            return;
+        }
         for (BakerBaseComponent c : components) {
             if (Log.getStackTraceString(e).contains(c.getPackageName())) {
                 //TODO 是SDK导致的错误，发送至服务器
@@ -130,7 +142,9 @@ public class BakerCrashUtils implements Thread.UncaughtExceptionHandler {
         }
 
         //不拦截异常，继续向下一层抛出
-        mDefaultHandler.uncaughtException(t, e);
+        if (mDefaultHandler != null) {
+            mDefaultHandler.uncaughtException(t, e);
+        }
     }
 
     private void saveError(String errorStr, String tag) {

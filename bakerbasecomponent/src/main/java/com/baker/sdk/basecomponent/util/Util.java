@@ -28,10 +28,10 @@ public class Util {
             Map<String, Object> map = new HashMap<>();
             map.put("sdkUuid", c.getUuid());
             map.put("sdkName", myTag);
-            map.put("packageName", c.getPackageName());//包名
             map.put("sdkType", "Android");//sdk类别
             map.put("sdkVersion", c.getVersionName());//sdk版本号
-            map.put("sdkClientId", c.getClientId());//clientId
+            //按个人信息最小化要求，不再上报应用包名与 clientId：
+            //包名可识别具体应用、clientId 可识别接入方账号，均非统计所必需。
             return map;
         }
         return null;
