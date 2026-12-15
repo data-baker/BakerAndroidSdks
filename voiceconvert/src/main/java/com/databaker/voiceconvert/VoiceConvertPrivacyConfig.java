@@ -1,5 +1,11 @@
 package com.databaker.voiceconvert;
 
+import android.content.Context;
+import android.util.Log;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+
 /**
  * 声音转换 SDK 隐私合规配置。
  *
@@ -7,11 +13,29 @@ package com.databaker.voiceconvert;
  * 调用 {@link #setPrivacyPolicyAgreed(boolean)} 传入 {@code true}，
  * 否则 SDK 会拒绝初始化，也不会进行任何音频采集与网络请求。</p>
  *
- * <p>合规调用时序见接入文档《合规使用说明》第二章。</p>
+ * <p>隐私政策与合规使用说明以文本资源形式随 SDK 内置，接入方可直接读取并在
+ * APP 内展示，无需依赖网络：</p>
+ * <pre>
+ * // 在隐私政策弹窗或详情页中展示
+ * String policy = VoiceConvertPrivacyConfig.getPrivacyPolicyText(this);
+ * tvContent.setText(policy);
+ * </pre>
  *
  * @author 标贝科技
  */
 public final class VoiceConvertPrivacyConfig {
+
+    private static final String TAG = "VoiceConvertPrivacy";
+
+    /**
+     * 隐私政策文本资源名（随 SDK 内置）。
+     */
+    private static final String RAW_PRIVACY_POLICY = "voiceconvert_privacy_policy";
+
+    /**
+     * 合规使用说明文本资源名（随 SDK 内置）。
+     */
+    private static final String RAW_COMPLIANCE = "voiceconvert_compliance";
 
     /**
      * 用户是否已同意隐私政策。默认 false，即默认不允许处理任何个人信息。
@@ -44,14 +68,69 @@ public final class VoiceConvertPrivacyConfig {
     }
 
     /**
-     * 隐私政策在线地址，接入方须在 APP 隐私政策中向用户展示该链接。
+     * 读取内置的 SDK 隐私政策全文。
+     *
+     * <p>文本随 SDK 一起打包，离线可用，接入方可直接在 APP 内展示。</p>
+     *
+     * @param context 上下文
+     * @return 隐私政策全文；读取失败返回空字符串
      */
-    public static final String PRIVACY_POLICY_URL =
-            "https://www.data-baker.com/sdk_privacy_policy.html";
+    public static String getPrivacyPolicyText(Context context) {
+        return readRawText(context, RAW_PRIVACY_POLICY);
+    }
 
     /**
-     * 合规使用说明在线地址，供接入方与监管方查阅。
+     * 读取内置的 SDK 合规使用说明全文。
+     *
+     * @param context 上下文
+     * @return 合规使用说明全文；读取失败返回空字符串
      */
-    public static final String COMPLIANCE_DOC_URL =
-            "https://www.data-baker.com/sdk_compliance.html";
+    public static String getComplianceText(Context context) {
+        return readRawText(context, RAW_COMPLIANCE);
+    }
+
+    private static String readRawText(Context context, String rawName) {
+        if (context == null) {
+            return "";
+        }
+        InputStream inputStream = null;
+        ByteArrayOutputStream outputStream = null;
+        try {
+            int resId = context.getResources().getIdentifier(
+                    rawName, "raw", context.getPackageName());
+            if (resId == 0) {
+                //资源不在宿主包名下时，回退到 SDK 自身包名
+                resId = context.getResources().getIdentifier(
+                        rawName, "raw", "com.databaker.voiceconvert");
+            }
+            if (resId == 0) {
+                Log.w(TAG, "raw resource not found: " + rawName);
+                return "";
+            }
+            inputStream = context.getResources().openRawResource(resId);
+            outputStream = new ByteArrayOutputStream();
+            byte[] buffer = new byte[4096];
+            int len;
+            while ((len = inputStream.read(buffer)) != -1) {
+                outputStream.write(buffer, 0, len);
+            }
+            return outputStream.toString("UTF-8");
+        } catch (Exception e) {
+            Log.w(TAG, "read raw text failed: " + rawName + ", " + e.getMessage());
+            return "";
+        } finally {
+            try {
+                if (outputStream != null) {
+                    outputStream.close();
+                }
+            } catch (Exception ignored) {
+            }
+            try {
+                if (inputStream != null) {
+                    inputStream.close();
+                }
+            } catch (Exception ignored) {
+            }
+        }
+    }
 }

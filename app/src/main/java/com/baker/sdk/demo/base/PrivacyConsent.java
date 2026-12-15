@@ -5,8 +5,6 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.net.Uri;
-import android.text.TextUtils;
 
 import com.baker.sdk.basecomponent.BakerBaseConstants;
 import com.databaker.voiceconvert.VoiceConvertPrivacyConfig;
@@ -130,21 +128,30 @@ public final class PrivacyConsent {
     }
 
     /**
-     * 在浏览器中打开完整隐私政策。
+     * 在 APP 内打开隐私政策全文。
      *
-     * <p>注意：正式发布前请把 {@link VoiceConvertPrivacyConfig#PRIVACY_POLICY_URL}
-     * 替换为已在官网实际发布的地址。</p>
+     * <p>文档随 SDK 内置，直接读取展示，不跳转浏览器、不依赖网络。</p>
      */
     public static void openPolicy(Context context) {
-        String url = VoiceConvertPrivacyConfig.PRIVACY_POLICY_URL;
-        if (TextUtils.isEmpty(url)) {
+        openDoc(context, PrivacyDocActivity.TYPE_PRIVACY_POLICY);
+    }
+
+    /**
+     * 在 APP 内打开合规使用说明全文。
+     */
+    public static void openCompliance(Context context) {
+        openDoc(context, PrivacyDocActivity.TYPE_COMPLIANCE);
+    }
+
+    private static void openDoc(Context context, int docType) {
+        if (context == null) {
             return;
         }
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        Intent intent = new Intent(context, PrivacyDocActivity.class);
+        intent.putExtra(PrivacyDocActivity.EXTRA_DOC_TYPE, docType);
+        if (!(context instanceof android.app.Activity)) {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(intent);
-        } catch (Exception ignored) {
         }
+        context.startActivity(intent);
     }
 }

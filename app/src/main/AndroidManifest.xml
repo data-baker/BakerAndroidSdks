@@ -52,6 +52,9 @@
             android:screenOrientation="portrait" />
         <activity android:name=".base.BakerBaseActivity" />
         <activity
+            android:name=".base.PrivacyDocActivity"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".longasr.LongAsrFileActivity"
             android:screenOrientation="portrait" />
         <activity
