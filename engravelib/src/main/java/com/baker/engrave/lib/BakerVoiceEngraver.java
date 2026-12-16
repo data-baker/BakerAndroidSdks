@@ -294,10 +294,22 @@ public class BakerVoiceEngraver implements BaseNetCallback {
         });
     }
 
-    private boolean isLog = true;
+    /**
+     * 是否开启日志与崩溃信息上报，默认关闭。
+     *
+     * <p>出于个人信息保护要求，SDK 默认不再上传任何日志与设备信息。
+     * 接入方如需开启，必须先向用户告知并取得同意，再调用 {@link #setLog(boolean)} 传入 true。</p>
+     */
+    private boolean isLog = false;
 
+    /**
+     * 设置是否开启日志与崩溃信息上报。
+     *
+     * @param log true 开启；默认 false
+     */
     public void setLog(boolean log) {
         isLog = log;
+        BakerLogUpload.setUploadEnabled(log);
     }
 
     /**
@@ -316,6 +328,7 @@ public class BakerVoiceEngraver implements BaseNetCallback {
         mClientSecret = clientSecret;
         mQueryID = queryID;
 
+        BakerLogUpload.setUploadEnabled(isLog);
         if (isLog){
             BakerLogUpload.getInstance().setContext(mContext);
             ExceptionHandlerUtil.getInstance().init(mContext);

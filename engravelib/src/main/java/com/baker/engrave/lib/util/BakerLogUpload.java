@@ -24,6 +24,21 @@ import okhttp3.Response;
 public class BakerLogUpload {
     private volatile static BakerLogUpload instance = null;
 
+    /**
+     * 是否开启日志与崩溃信息上报，默认关闭。
+     *
+     * <p>出于个人信息保护要求，SDK 不再默认上传任何日志与设备信息。
+     * 接入方如需开启，必须先在自身隐私政策中向用户告知并取得同意，
+     * 再调用 {@link #setUploadEnabled(boolean)} 传入 true。</p>
+     */
+    private static volatile boolean sUploadEnabled = false;
+
+    /**
+     * 日志上报服务地址（生产环境）。
+     */
+    private static final String LOG_UPLOAD_URL =
+            "https://openapi.data-baker.com/logapp/log/uploadLog";
+
     private BakerLogUpload() {
 
     }
@@ -39,8 +54,31 @@ public class BakerLogUpload {
         return instance;
     }
 
+    /**
+     * 设置是否允许上报日志与崩溃信息。
+     *
+     * @param enabled true 允许上报；默认 false
+     */
+    public static void setUploadEnabled(boolean enabled) {
+        sUploadEnabled = enabled;
+    }
 
-    private final BaseInfo baseInfo = new BaseInfo(DeviceIdUtil.getManufacturer() + "-" + DeviceIdUtil.getModel(), "1.1.0", "声音复刻", Locale.getDefault().getLanguage(), DeviceIdUtil.getSDKVersionName() + "-" + DeviceIdUtil.getSDKVersionCode());
+    /**
+     * 查询是否允许上报日志与崩溃信息。
+     */
+    public static boolean isUploadEnabled() {
+        return sUploadEnabled;
+    }
+
+    /**
+     * 是否具备上报条件：需显式开启且已注入 Context。
+     */
+    private boolean canUpload() {
+        return sUploadEnabled && mContext != null;
+    }
+
+
+    private final BaseInfo baseInfo = new BaseInfo(DeviceIdUtil.getManufacturer() + "-" + DeviceIdUtil.getModel(), "2.1.3", "声音复刻", Locale.getDefault().getLanguage(), DeviceIdUtil.getSDKVersionName() + "-" + DeviceIdUtil.getSDKVersionCode());
 
     private final RequestJsonBody requestJsonBody = new RequestJsonBody(baseInfo, "info", "bbyy-sdk-android");
     private Context mContext;
@@ -96,7 +134,8 @@ public class BakerLogUpload {
 
 
     private void upload(List<String> logs, String level) {
-        if (mContext == null) return;
+        //未显式开启上报或未注入 Context 时，直接丢弃，不产生任何网络请求
+        if (!canUpload()) return;
         requestJsonBody.setContentList(logs);
         requestJsonBody.setTime(String.valueOf(System.currentTimeMillis()));
         requestJsonBody.setUserid(DeviceIdUtil.getDeviceId(mContext));
@@ -105,8 +144,7 @@ public class BakerLogUpload {
 
         RequestBody body = RequestBody.create(contentType, paramJson);
 
-        String url = "https://openapitest.data-baker.com/logapp/log/uploadLog";
-        Request request = new Request.Builder().addHeader("Authorization", getAuthorizationString()).url(url).post(body).build();
+        Request request = new Request.Builder().addHeader("Authorization", getAuthorizationString()).url(LOG_UPLOAD_URL).post(body).build();
 
         BakerOkHttpClient.getInstance().getHttpClient().newCall(request).enqueue(new Callback() {
             @Override

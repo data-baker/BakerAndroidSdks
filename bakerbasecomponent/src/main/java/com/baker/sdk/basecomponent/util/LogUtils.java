@@ -48,7 +48,7 @@ public class LogUtils {
             Method setUploadConfig = mLogConstants.getMethod("setUploadConfig", String.class, String.class, String.class);
             setUploadConfig.invoke(logConstants, "bbxnr-sdk-android", "3.0.0", "离在线TTS");
             Method setLogConfig = mLogConstants.getMethod("setLogConfig", String.class, String.class, boolean.class, boolean.class);
-            setLogConfig.invoke(logConstants, "https://openapitest.data-baker.com/logapp/log/uploadLog", "17sMTZ4tzrGwf11NloSWCy1HUip9Xhmgu2O17RILa0ceIkP1qxVvFT1bBdJKQo", false, false);
+            setLogConfig.invoke(logConstants, "https://openapi.data-baker.com/logapp/log/uploadLog", "17sMTZ4tzrGwf11NloSWCy1HUip9Xhmgu2O17RILa0ceIkP1qxVvFT1bBdJKQo", false, false);
 
             Method openLogUtilStream = mLogUtil.getDeclaredMethod("openLogUtilStream", Context.class);
             openLogUtilStream.invoke(null, mContext);
