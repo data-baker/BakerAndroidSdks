@@ -13,7 +13,7 @@
 | 主要功能 | 文本转语音、语音转文字、长音频识别、实时音色转换、用户音色复刻、声纹注册与比对 |
 | 处理的个人信息 | 语音音频、待合成文本、声纹特征、手机号（复刻可选）、网络状态、设备型号与系统版本 |
 | 个人信息处理规则 | [开放平台 SDK 隐私政策](https://www.data-baker.com/privacy_policy/privacy-policy-v2.1.3.html) |
-| 合规使用说明 | [标贝 Android SDK 合规使用说明](docs/合规使用说明.md) |
+| 合规使用说明 | [标贝 Android SDK 合规使用说明](https://www.data-baker.com/privacy_policy/compliance-v2.1.3.html) |
 
 ### 各 SDK 权限与文档
 
@@ -27,9 +27,9 @@
 | 声纹识别 | `bakervpr` | `INTERNET`、`ACCESS_NETWORK_STATE` | 见仓库内声纹接入说明 |
 
 > 全部 SDK 均不收集 MAC 地址、IMEI、IMSI 等设备标识，不具备定向推送与个性化推荐能力。
-> 各 SDK 的具体数据面、权限时机与禁止行为，以[合规使用说明](docs/合规使用说明.md)为准。
+> 各 SDK 的具体数据面、权限时机与禁止行为，以[合规使用说明](https://www.data-baker.com/privacy_policy/compliance-v2.1.3.html)为准。
 
-**合规集成必读**：接入前请先阅读 [合规使用说明](docs/合规使用说明.md)。
+**合规集成必读**：接入前请先阅读 [合规使用说明](https://www.data-baker.com/privacy_policy/compliance-v2.1.3.html)。
 声音转换 SDK 已内置隐私门禁，须在用户同意隐私政策后调用
 `VoiceConvertPrivacyConfig.setPrivacyPolicyAgreed(true)`；其余 SDK 需由接入方自行控制调用时机。
 
