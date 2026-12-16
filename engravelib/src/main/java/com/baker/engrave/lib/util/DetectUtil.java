@@ -23,10 +23,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import omrecorder.AudioChunk;
-import omrecorder.AudioRecordConfig;
+import omrecorder.AudioSource;
 import omrecorder.OmRecorder;
 import omrecorder.PullTransport;
-import omrecorder.PullableSource;
 import omrecorder.Recorder;
 
 /**
@@ -148,11 +147,10 @@ public class DetectUtil {
         }
     }
 
-    private static PullableSource mic() {
+    private static AudioSource mic() {
         //16，单声道，16000
-        return new PullableSource.Default(
-                new AudioRecordConfig.Default(MediaRecorder.AudioSource.MIC,
-                        AudioFormat.ENCODING_PCM_16BIT, AudioFormat.CHANNEL_IN_MONO, 16000));
+        return new AudioSource.Smart(MediaRecorder.AudioSource.MIC,
+                AudioFormat.ENCODING_PCM_16BIT, AudioFormat.CHANNEL_IN_MONO, 16000);
     }
 
     @NonNull
