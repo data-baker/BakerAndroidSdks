@@ -1,2 +1,4 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.baker.sdk.http" />
+    package="com.baker.sdk.http"
+    android:versionCode="17"
+    android:versionName="2.1.3" />
