@@ -69,7 +69,7 @@ dependencies {
     androidTestImplementation 'androidx.test.ext:junit:1.1.2'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.3.0'
 
-    implementation files('/tmp/omrecorder-stub.jar')
+    implementation 'com.github.kailash09dabhi:OmRecorder:1.1.5'
     implementation project(path: ':synthesizer')
     implementation project(path: ":bakerbasecomponent")
     implementation project(path: ":bakerhttp")
