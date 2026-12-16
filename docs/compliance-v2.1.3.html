@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>标贝 Android SDK 合规使用说明</title>
+<style>
+:root{--fg:#1f2328;--muted:#57606a;--line:#d8dee4;--th:#f2f4f6;--code:#f6f8fa;}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--fg);
+  font:16px/1.9 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB",
+  "Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC",sans-serif;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:880px;margin:0 auto;padding:48px 24px 96px}
+h1{font-size:26px;line-height:1.5;text-align:center;margin:0 0 28px;letter-spacing:.5px}
+h2{font-size:19px;line-height:1.6;margin:38px 0 10px;padding-bottom:6px;
+  border-bottom:1px solid var(--line)}
+h3{font-size:16px;line-height:1.7;margin:24px 0 6px;color:#24292f}
+h4{font-size:15px;margin:18px 0 6px;color:#24292f}
+p{margin:0 0 10px;text-align:justify}
+ul,ol{margin:0 0 12px;padding-left:1.6em}
+li{margin:0 0 6px}
+hr.sep{border:0;border-top:1px solid var(--line);margin:28px 0}
+blockquote{margin:12px 0 16px;padding:10px 16px;background:#fafbfc;
+  border-left:3px solid var(--line);color:#3d4451}
+blockquote p{margin:0}
+.table-scroll{overflow-x:auto;margin:0 0 18px}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.75}
+th,td{border:1px solid var(--line);padding:9px 12px;vertical-align:top;text-align:left}
+th{background:var(--th);font-weight:600;white-space:nowrap}
+table.meta td:first-child{width:120px;background:var(--th);font-weight:600;white-space:nowrap}
+code{background:var(--code);border-radius:4px;padding:1px 5px;font-size:13px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{margin:0 0 16px;padding:12px 14px;background:var(--code);border-radius:6px;
+  overflow-x:auto;line-height:1.6}
+pre code{background:none;padding:0;font-size:13px;white-space:pre}
+a{color:#0b5fff;text-decoration:none}
+a:hover{text-decoration:underline}
+@media(max-width:640px){
+  .wrap{padding:28px 16px 64px}
+  h1{font-size:21px}h2{font-size:17px}
+  body{font-size:15px}
+}
+@media print{
+  .wrap{max-width:none;padding:0}
+  h2,h3{page-break-after:avoid}
+  tr{page-break-inside:avoid}
+  pre,blockquote{page-break-inside:avoid}
+  a{color:inherit}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>标贝 Android SDK 合规使用说明</h1>
+<div class="table-scroll"><table class="meta">
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>文档名称</td><td>标贝 Android SDK 合规使用说明</td></tr>
+<tr><td>文档版本</td><td>V2.1.3</td></tr>
+<tr><td>更新日期</td><td>2026 年 12 月 17 日</td></tr>
+<tr><td>开发者</td><td>标贝（青岛）科技有限公司</td></tr>
+<tr><td>适用范围</td><td>本仓库全部 Android SDK（语音合成、语音识别、长语音识别、声音转换、声音复刻、声纹识别）</td></tr>
+<tr><td>配套文档</td><td>《开放平台SDK隐私政策》<a href="https://www.data-baker.com/privacy_policy/privacy-policy-v2.1.3.html">https://www.data-baker.com/privacy_policy/privacy-policy-v2.1.3.html</a></td></tr>
+<tr><td>适用法规</td><td>《个人信息保护法》《网络安全法》《数据安全法》《App 违法违规收集使用个人信息行为认定方法》《移动互联网应用程序（App）SDK 个人信息处理规范》</td></tr>
+</tbody></table></div>
+<p>本说明是标贝 Android SDK 的独立合规使用说明，面向接入方（APP 开发者）。 接入方在集成任一 SDK 前必须完整阅读对应章节并按要求实施，否则可能构成违法收集使用个人信息。 请接入方使用与 SDK 版本 V2.1.3 相匹配的隐私政策版本；当标贝更新 SDK 隐私政策，接入方需要同步评估是否更新自身 App 隐私政策及引用链接。</p>
+<hr class="sep">
+<h2>一、SDK 清单与适用范围</h2>
+<p>本仓库包含以下 SDK，均遵循本说明的通用要求，各自的功能与数据面见第三章：</p>
+<div class="table-scroll"><table>
+<thead><tr><th>SDK 名称</th><th>模块</th><th>主要功能</th><th>主入口类</th><th>清单内权限</th></tr></thead>
+<tbody>
+<tr><td>语音合成 SDK</td><td><code>synthesizer</code></td><td>文本转语音（TTS），实时流式合成</td><td><code>BakerSynthesizer</code></td><td><code>INTERNET</code></td></tr>
+<tr><td>语音识别 SDK</td><td><code>bakerasr</code></td><td>实时语音识别（一句话/流式）</td><td><code>BakerRecognizer</code></td><td><strong>未声明</strong>（见第三章说明）</td></tr>
+<tr><td>长语音识别 SDK</td><td><code>bakerlongtimeasr</code></td><td>长音频语音识别</td><td><code>LongTimeAsr</code></td><td><code>INTERNET</code>、<code>RECORD_AUDIO</code>、<code>ACCESS_NETWORK_STATE</code></td></tr>
+<tr><td>声音转换 SDK</td><td><code>voiceconvert</code></td><td>实时音色转换（变声）</td><td><code>VoiceConvertManager</code></td><td><code>INTERNET</code>、<code>RECORD_AUDIO</code></td></tr>
+<tr><td>声音复刻 SDK</td><td><code>engravelib</code></td><td>采集语音训练用户音色模型</td><td><code>BakerVoiceEngraver</code></td><td><code>INTERNET</code>、<code>RECORD_AUDIO</code>、<code>WRITE_EXTERNAL_STORAGE</code></td></tr>
+<tr><td>声纹识别 SDK</td><td><code>bakervpr</code></td><td>声纹注册与比对</td><td><code>BakerVpr</code></td><td><code>INTERNET</code>、<code>ACCESS_NETWORK_STATE</code></td></tr>
+<tr><td>公共组件</td><td><code>bakerhttp</code>、<code>bakerbasecomponent</code></td><td>网络与基础能力，随上述 SDK 一起使用</td><td>—</td><td><code>INTERNET</code>、<code>ACCESS_NETWORK_STATE</code></td></tr>
+</tbody></table></div>
+<blockquote><p>接入方只需集成实际使用的 SDK 及其依赖，不必全部引入；权限也只需声明所集成 SDK 所需的最小集合。</p></blockquote>
+<hr class="sep">
+<h2>二、集成前必读：四项强制义务</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>序号</th><th>义务</th><th>具体要求</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><strong>告知义务</strong></td><td>在自身隐私政策中列明所集成的 SDK 名称、开发者、处理的信息类型与目的，并链接本 SDK 隐私政策</td></tr>
+<tr><td>2</td><td><strong>同意义务</strong></td><td>在用户同意隐私政策之后，才可调用任一 SDK 的初始化与采集接口；未同意时禁止调用</td></tr>
+<tr><td>3</td><td><strong>权限时机义务</strong></td><td><code>RECORD_AUDIO</code> 等敏感权限只能在用户触发对应功能（点击"开始说话""开始录音""开始转换"）时申请，禁止在应用启动、开屏、初始化阶段申请</td></tr>
+<tr><td>4</td><td><strong>最小必要义务</strong></td><td>仅声明实际集成 SDK 所需的权限，不得为单一功能声明全部 SDK 的权限</td></tr>
+</tbody></table></div>
+<blockquote><p>违反上述任一项，由接入方承担相应合规责任。</p></blockquote>
+<h3>关于隐私授权门禁的现状说明</h3>
+<p>本仓库中<strong>声音转换 SDK（<code>voiceconvert</code>）已内置强制隐私门禁</strong>，未调用 <code>VoiceConvertPrivacyConfig.setPrivacyPolicyAgreed(true)</code> 时，<code>init</code> 与全部采集接口直接返回错误码 <code>19180004</code>，不产生任何网络请求与麦克风占用。</p>
+<p><strong>其余 SDK（合成、识别、长语音、复刻、声纹）目前未内置门禁</strong>，接入方必须自行保证 "用户同意隐私政策后才调用初始化与采集接口"，并自行在拒绝同意时阻断调用路径。</p>
+<hr class="sep">
+<h2>三、权限申请说明</h2>
+<h3>3.1 权限总表</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>权限</th><th>涉及 SDK</th><th>是否必需</th><th>使用目的</th><th>申请时机</th><th>拒绝后果</th></tr></thead>
+<tbody>
+<tr><td><code>android.permission.INTERNET</code></td><td>全部</td><td>必需</td><td>与标贝云端建立加密连接、鉴权、数据传输</td><td>安装时由系统授予，无需动态申请</td><td>全部功能不可用</td></tr>
+<tr><td><code>android.permission.ACCESS_NETWORK_STATE</code></td><td>长语音、声纹、公共组件</td><td>必需</td><td>判断网络可用性</td><td>安装时授予</td><td>无法判断网络状态，可能直接失败</td></tr>
+<tr><td><code>android.permission.RECORD_AUDIO</code></td><td>识别、长语音、转换、复刻</td><td>必需</td><td>采集用户语音，用于识别、转换或声纹建模</td><td><strong>仅在用户点击对应功能按钮时</strong>动态申请</td><td>对应功能不可用，返回各自错误码，其他功能不受影响</td></tr>
+<tr><td><code>android.permission.WRITE_EXTERNAL_STORAGE</code></td><td>声音复刻</td><td>必需</td><td>录制过程中缓存音频文件</td><td>与录音权限同时、在用户开始录音时申请</td><td>无法录制，复刻功能不可用</td></tr>
+</tbody></table></div>
+<h3>3.2 语音识别 SDK 的权限声明特别说明</h3>
+<p><code>bakerasr</code>（语音识别 SDK）的 <code>AndroidManifest.xml</code> <strong>未声明任何权限</strong>，但其麦克风识别功能需要 <code>RECORD_AUDIO</code>。<strong>接入方必须在自身模块的 Manifest 中显式声明</strong>：</p>
+<pre><code class="lang-XML">&lt;uses-permission android:name="android.permission.RECORD_AUDIO" /&gt;</code></pre>
+<p>若遗漏，运行时将因权限缺失导致识别失败且不易排查。</p>
+<h3>3.3 明确不需要的权限</h3>
+<p>以下权限<strong>任何 SDK 都不需要</strong>，请勿在集成时声明：</p>
+<ul><li><code>READ_PHONE_STATE</code> —— 录音中断已统一改为音频焦点方案，不读取通话状态</li><li><code>READ_CONTACTS</code> / <code>READ_SMS</code> / <code>CALL_PHONE</code> / <code>READ_CALL_LOG</code></li><li><code>ACCESS_FINE_LOCATION</code> / <code>ACCESS_COARSE_LOCATION</code></li><li><code>READ_PHONE_NUMBERS</code> / <code>getDeviceId</code> / <code>getImei</code> / <code>getMacAddress</code> 相关能力</li><li><code>QUERY_ALL_PACKAGES</code>（读取已安装应用列表）</li></ul>
+<p>除声音复刻 SDK 因录制缓存需要 <code>WRITE_EXTERNAL_STORAGE</code> 外，其余 SDK 均不写外部存储。</p>
+<h3>3.4 关于明文流量</h3>
+<p>全部 SDK 与服务端之间使用 <code>wss://</code> 与 <code>https://</code> 加密传输，<strong>无需</strong>开启 <code>android:usesCleartextTraffic="true"</code>。请勿为 <code>*.data-baker.com</code> 相关域名放开明文流量。</p>
+<hr class="sep">
+<h2>四、个人信息处理总览</h2>
+<h3>4.1 各 SDK 处理的信息</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>SDK</th><th>处理的信息</th><th>是否敏感</th><th>处理目的</th><th>是否本地落盘</th><th>传输地址</th></tr></thead>
+<tbody>
+<tr><td>语音合成</td><td><strong>待合成文本</strong></td><td>视文本内容而定</td><td>文本转语音</td><td>否</td><td><code>wss://openapi.data-baker.com</code></td></tr>
+<tr><td>语音识别</td><td>语音音频</td><td>是（敏感）</td><td>语音转文字</td><td>否</td><td><code>wss://openapi.data-baker.com/asr/...</code></td></tr>
+<tr><td>长语音识别</td><td>语音音频、音频文件</td><td>是（敏感）</td><td>长音频转文字</td><td>由接入方决定</td><td><code>wss://openapi.data-baker.com</code></td></tr>
+<tr><td>声音转换</td><td>语音音频</td><td>是（敏感）</td><td>音色转换</td><td>否</td><td><code>wss://openapi.data-baker.com/ws/voice_conversion</code></td></tr>
+<tr><td>声音复刻</td><td>语音音频、<strong>手机号（可选）</strong></td><td>是（敏感）</td><td>训练用户音色模型</td><td><strong>是</strong>，见 4.3</td><td><code>https://gramophone.data-baker.com</code></td></tr>
+<tr><td>声纹识别</td><td>语音音频、<strong>声纹特征</strong></td><td>是（敏感生物识别信息）</td><td>声纹注册与比对</td><td>否</td><td><code>https://openapi.data-baker.com</code></td></tr>
+<tr><td>全部</td><td>设备型号、系统版本</td><td>否</td><td>兼容性适配</td><td>否</td><td>—</td></tr>
+<tr><td>全部</td><td>网络状态</td><td>否</td><td>判断网络可用性</td><td>否</td><td>—</td></tr>
+<tr><td>公共组件</td><td>匿名统计、崩溃日志</td><td>否</td><td>使用频次统计、稳定性改进</td><td>是（临时文件）</td><td><strong>默认关闭</strong>，见 4.5</td></tr>
+</tbody></table></div>
+<p>请接入方查阅《开放平台 SDK 隐私政策》，确认待合成文本在标贝云端的存储、处理、销毁规则；业务如存在传入敏感文本场景，接入方必须做脱敏处理，并在自身隐私政策中告知该数据上传行为。</p>
+<h3>4.2 敏感个人信息的特别要求</h3>
+<p>以下 SDK 处理的信息属于敏感个人信息，接入方除取得一般同意外，还应以<strong>单独弹窗或单独勾选</strong>方式取得用户的单独同意，并告知必要性与对个人权益的影响：</p>
+<ul><li>语音音频：识别、长语音、转换、复刻、声纹（全部涉及麦克风采集）</li><li>声纹特征：声纹识别 SDK（属于生物识别信息），<strong>不得捆绑授权，不可默认勾选</strong>；接入方需要告知用户声纹信息使用规则、保存期限、用户可申请删除声纹特征的途径；业务场景应尽量提供非生物识别的替代验证方案。用户后续撤回针对麦克风音频、声纹的单独同意时，接入方应当立即停止相关 SDK 采集、处理行为。</li><li>待合成文本：若文本中可能包含身份证号、银行卡号、健康信息等，接入方应避免传入或先行脱敏</li></ul>
+<h3>4.3 声音复刻 SDK 的本地音频留存</h3>
+<p>声音复刻 SDK 在录制过程中会将音频写入本地文件：</p>
+<div class="table-scroll"><table>
+<thead><tr><th>路径</th><th>用途</th><th>清理要求</th></tr></thead>
+<tbody>
+<tr><td>应用私有目录 <code>files/RecordingCollection/audio-{序号}.pcm</code></td><td>分段录音缓存，用于上传</td><td>训练提交成功后应及时删除</td></tr>
+<tr><td>外部存储 <code>RecordingCollection/audio.pcm</code></td><td>兼容旧版本的录音文件</td><td>训练结束后应删除</td></tr>
+</tbody></table></div>
+<p>接入方必须：</p>
+<ol><li>在隐私政策中告知"录音文件会临时保存在设备本地"；</li><li>SDK本身不会自动清理上述本地音频缓存，全部依赖接入方业务代码完成文件删除。在录制完成、提交训练后，或用户取消/退出时，需清理上述文件；</li><li>不得将录音文件用于复刻以外的用途，不得长期留存。</li></ol>
+<h3>4.4 声音复刻 SDK 的手机号上传</h3>
+<p><code>BakerVoiceEngraver.finishRecords(phone, notifyUrl)</code> 的<strong>第一个参数为手机号，属可选参数</strong>。</p>
+<ul><li>若传入手机号，将以 <code>mobilePhone</code> 字段上传至标贝服务端，用于训练进度短信通知；</li><li>该短信由标贝发送，带有标贝签名，<strong>不建议在正式项目中传入</strong>；</li><li>若业务确需传入，必须在自身隐私政策中告知用户"手机号将提供给标贝用于进度通知"，并取得同意；</li><li>不传该参数不影响任何功能。</li></ul>
+<h3>4.5 匿名统计与崩溃日志（默认关闭）</h3>
+<p>公共组件 <code>bakerbasecomponent</code> 具备匿名统计与崩溃日志上报能力，<strong>默认关闭</strong>：</p>
+<ul><li>开启方式：<code>BakerBaseConstants.setStatisticsEnabled(true)</code> / <code>setCrashReportEnabled(true)</code></li><li>开启前，接入方必须已在隐私政策中告知用户，并取得同意</li><li>上报内容已最小化为 SDK 标识、SDK 版本号与错误信息，不含应用包名与 clientId</li><li>关闭状态下不产生任何统计或崩溃上报请求</li></ul>
+<h3>4.6 我们不会收集的信息</h3>
+<p>任何 SDK 均不收集：MAC 地址、IMEI、MEID、IMSI、ICCID、通讯录、通话记录、短信、 位置信息、相册、已安装应用列表、剪贴板内容、账号密码、身份证件信息。</p>
+<hr class="sep">
+<h2>五、必备的合规调用时序</h2>
+<h3>5.1 通用原则</h3>
+<p>所有 SDK 必须遵循"<strong>先同意、后初始化、按需申请权限</strong>"的顺序：</p>
+<pre><code>用户进入功能页
+        │
+        ├─ 1. 检查是否已同意隐私政策
+        │      未同意 → 展示隐私政策并征得同意，同意前不得调用任何 SDK 接口
+        │
+        ├─ 2. 用户触发功能（点击按钮）
+        │
+        ├─ 3. 申请该功能所需权限（如 RECORD_AUDIO）
+        │      拒绝 → 提示并终止，不要静默重试
+        │
+        ├─ 4. 初始化 SDK 并调用功能接口
+        │
+        └─ 5. 页面销毁 → 调用 release / stop 释放录音与网络资源</code></pre>
+<h3>5.2 声音转换 SDK（内置门禁）</h3>
+<pre><code class="lang-java">// 用户同意隐私政策后
+VoiceConvertPrivacyConfig.setPrivacyPolicyAgreed(true);
+
+// 点击"开始转换"时
+if (!VoiceConvertPermission.ensureRecordAudioPermission(activity)) return;
+convertManager = new VoiceConvertManager();
+convertManager.init(context, clientId, clientSecret, authCallback);
+convertManager.startFromMic(callBack);
+
+// 页面销毁
+convertManager.stopAndReleaseRecord();</code></pre>
+<h3>5.3 其他 SDK（由接入方自行控制门禁）</h3>
+<pre><code class="lang-java">// 以语音识别为例：必须先判断用户同意状态
+if (!userAgreedPrivacyPolicy) {
+    showPrivacyDialog();
+    return;
+}
+if (!hasRecordAudioPermission()) {
+    requestRecordAudioPermission();
+    return;
+}
+// 再初始化并开始识别</code></pre>
+<hr class="sep">
+<h2>六、禁止行为清单</h2>
+<p>接入方不得实施以下行为：</p>
+<ol><li>在用户未同意隐私政策时调用任一 SDK 的初始化、采集或上传接口；</li><li>在应用启动、开屏页、SDK 初始化阶段批量申请录音等权限；</li><li>在用户不知情的情况下后台静默录音、静默上传；</li><li>将音频用于所集成 SDK 功能以外的用途（如声纹识别、模型训练、转售、二次分发）；</li><li>绕过声音转换 SDK 的隐私门禁，通过反射等方式直接调用内部方法；</li><li>在自身隐私政策中隐瞒所集成 SDK 的信息处理行为；</li><li>将 SDK 返回的音频或文本用于违法违规内容生成；</li><li>未经用户单独同意即处理声纹等敏感个人信息；</li><li>长期留存声音复刻 SDK 产生的本地录音文件。</li><li>用户撤回隐私同意或撤回敏感信息单独同意后，继续调用 SDK 初始化、采集、上传接口。</li></ol>
+<hr class="sep">
+<h2>七、常见问题</h2>
+<p><strong>Q1：用户不同意隐私政策，能否先初始化 SDK？</strong> 不能。声音转换 SDK 会直接拒绝并返回 <code>19180004</code>；其余 SDK 虽不强制拦截，但接入方必须在 调用前自行判断同意状态。</p>
+<p><strong>Q2：能否在 Application.onCreate 中申请录音权限？</strong> 不能，构成"强制、频繁、过度索取权限"。必须在用户点击对应功能时申请。</p>
+<p><strong>Q3：各 SDK 会采集 IMEI 或 MAC 吗？</strong> 不会。全部 SDK 均不采集设备标识，也不需要 <code>READ_PHONE_STATE</code> 权限。</p>
+<p><strong>Q4：为什么只集成语音识别，却需要自己声明 RECORD_AUDIO？</strong> 因为识别 SDK 的 Manifest 未声明该权限，需由宿主应用声明，详见 3.2。</p>
+<p><strong>Q5：语音合成会上传我的文本吗？</strong> 会，待合成文本需上传至标贝云端合成。接入方应避免传入敏感文本或先行脱敏，并在隐私政策中告知。</p>
+<p><strong>Q6：声音复刻的录音文件会留在手机里吗？</strong> 会临时保存在应用私有目录与外部存储，接入方应在训练提交后清理，详见 4.3。</p>
+<p><strong>Q7：如何关闭统计上报？</strong> 统计与崩溃上报默认关闭，无需额外操作；如需开启，先告知用户并取得同意。</p>
+<p><strong>Q8：换 SDK 时需要重新走一遍合规流程吗？</strong> 需要。每个 SDK 处理的信息与权限不同，见第四章，应逐项在隐私政策中列明。</p>
+<hr class="sep">
+<h2>八、变更记录</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>版本</th><th>日期</th><th>变更内容</th></tr></thead>
+<tbody>
+<tr><td>2.1.3</td><td>2026-12-17</td><td>首版发布，覆盖本仓库全部 Android SDK；明确各 SDK 权限与数据面；补充识别 SDK 权限声明说明、复刻 SDK 本地留存与手机号上传说明、声纹敏感性说明</td></tr>
+</tbody></table></div>
+<h2>九、联系方式</h2>
+<div class="table-scroll"><table class="meta">
+<thead><tr><th>项目</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>公司名称</td><td>标贝（青岛）科技有限公司</td></tr>
+<tr><td>合规咨询邮箱</td><td>marketing@data-baker.com</td></tr>
+<tr><td>答复时限</td><td>30 个自然日</td></tr>
+</tbody></table></div>
+</div>
+</body>
+</html>
