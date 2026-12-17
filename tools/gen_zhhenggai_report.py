@@ -13,7 +13,7 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 doc = new_doc()
 
 # ============================================================ 封面标题
-title(doc, "标贝科技有限公司")
+title(doc, "标贝（青岛）科技有限公司")
 title(doc, "关于“标贝声音转换 Android SDK（Android）”")
 title(doc, "侵害用户权益问题的整改报告")
 blank(doc)
@@ -39,7 +39,7 @@ table(doc,
       ["项目", "内容"],
       [
           ["SDK名称", "标贝声音转换 Android SDK（Android）"],
-          ["SDK所属企业", "标贝科技有限公司"],
+          ["SDK所属企业", "标贝（青岛）科技有限公司"],
           ["检测版本", "2.1.2"],
           ["整改版本", "2.1.3"],
           ["SDK来源", "官网"],
@@ -90,7 +90,7 @@ table(doc,
       ["项目", "内容"],
       [
           ["SDK名称", "标贝声音转换 Android SDK（Android）"],
-          ["SDK所属企业", "标贝科技有限公司"],
+          ["SDK所属企业", "标贝（青岛）科技有限公司"],
           ["整改版本号", "2.1.3（原版本 2.1.2）"],
           ["SDK类型", "工具类SDK（音视频类—实时声音转换）"],
           ["SDK产品说明",
@@ -384,7 +384,7 @@ body(doc, "特此报告。")
 blank(doc, Pt(24))
 
 # 落款
-for txt in ["标贝科技有限公司", "2026年12月17日"]:
+for txt in ["标贝（青岛）科技有限公司", "2026年12月17日"]:
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     p.paragraph_format.line_spacing = Pt(30)

@@ -8,7 +8,7 @@ from docx_common import (new_doc, title, h1, h2, body, blank,
                          table, caption, set_run_font, BODY_FONT, BODY_SIZE)
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                   "企业自律承诺函-标贝科技有限公司.docx")
+                   "企业自律承诺函-标贝（青岛）科技有限公司.docx")
 
 doc = new_doc()
 
@@ -20,7 +20,7 @@ blank(doc, Pt(10))
 body(doc, "致：全国SDK管理服务平台、工业和信息化部及相关监督管理部门")
 
 # ============================================================ 前言
-body(doc, "我公司标贝科技有限公司，系“标贝声音转换 Android SDK（Android）”的开发者与"
+body(doc, "我公司标贝（青岛）科技有限公司，系“标贝声音转换 Android SDK（Android）”的开发者与"
           "运营者，统一社会信用代码为【请填写】。近期，我公司接到《关于对APP（SDK）"
           "侵害用户权益问题进行核查整改的通知》，检测发现上述SDK存在违规收集个人信息、"
           "超范围收集个人信息、强制用户使用定向推送功能、强制频繁过度索取权限、"
@@ -34,7 +34,7 @@ h1(doc, "一、企业及产品基本情况")
 table(doc,
       ["项目", "内容"],
       [
-          ["企业名称", "标贝科技有限公司"],
+          ["企业名称", "标贝（青岛）科技有限公司"],
           ["统一社会信用代码", "【请填写】"],
           ["注册地址", "【请填写】"],
           ["SDK名称", "标贝声音转换 Android SDK（Android）"],
@@ -107,7 +107,7 @@ body(doc, "为便于监督管理部门与社会公众联系，现指定专人负
 table(doc,
       ["项目", "内容"],
       [
-          ["企业名称", "标贝科技有限公司"],
+          ["企业名称", "标贝（青岛）科技有限公司"],
           ["联系人", "【请填写】"],
           ["职务", "【请填写，如：数据保护负责人 / 合规负责人】"],
           ["联系电话", "【请填写】"],
@@ -128,7 +128,7 @@ body(doc, "本承诺函自法定代表人签字并加盖公司公章之日起生
 
 # ============================================================ 签字
 blank(doc, Pt(20))
-for txt in ["企业名称（盖章）：标贝科技有限公司"]:
+for txt in ["企业名称（盖章）：标贝（青岛）科技有限公司"]:
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     p.paragraph_format.line_spacing = Pt(34)
